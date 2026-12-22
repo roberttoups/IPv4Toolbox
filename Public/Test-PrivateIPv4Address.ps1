@@ -54,6 +54,7 @@ function Test-PrivateIPv4Address {
     if($FirstOctet -ne '192' -and
       $FirstOctet -ne '172' -and
       $FirstOctet -ne '100' -and
+      $FirstOctet -ne '169' -and
       $FirstOctet -ne '10'
     ) {
       Write-Verbose -Message 'IPv4 Address is not in a private address space'
