@@ -89,9 +89,11 @@ function ConvertTo-InverseAddress {
     Write-Verbose -Message "IPv4Address: $IPv4Address"
     Write-Verbose -Message "Parameter Set: $($PSCmdlet.ParameterSetName)"
     if($PSCmdlet.ParameterSetName -eq 'IPv4Address') {
-      [System.Collections.ArrayList]$IPv4ElementList = $IPv4Address.Split('.')
-      $IPv4ElementList.Reverse() | Out-Null
-      $Output = "$($IPv4ElementList -join '.').in-addr.arpa"
+      $Output = foreach($Address in $IPv4Address) {
+        [System.Collections.ArrayList]$IPv4ElementList = $Address.Split('.')
+        $IPv4ElementList.Reverse()
+        "$($IPv4ElementList -join '.').in-addr.arpa"
+      }
     } elseif($PSCmdlet.ParameterSetName -eq 'Subnet') {
       $ArgumentCollection = @{
         IPv4Address = $Subnet
