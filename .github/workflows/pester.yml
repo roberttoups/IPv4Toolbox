@@ -1,46 +1,30 @@
 name: Pester
 on:
   push:
-    branches:
-      - "development"
-      - "master"
+    branches: [development, master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
 jobs:
-  test-windows:
-    runs-on: windows-latest
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v2
-      - name: Run Pester tests
-        run: |
-          Set-PSRepository -Name 'PSGallery' -InstallationPolicy 'Trusted'
-          Install-Module -Name 'Pester' -Confirm:$false -Force
-          Install-Module -Name 'PSScriptAnalyzer' -Confirm:$false -Force
-          $Path = Get-ChildItem -Path 'IPv4Toolbox' -Recurse -Directory -Filter 'Tests' | Select-Object -First 1 -ExpandProperty 'FullName' | Resolve-Path -Relative
-          Write-Host $Path
-          Invoke-Pester -Path $Path -Output 'Detailed'
+      - uses: actions/checkout@v4
+      - name: Install test dependencies
         shell: pwsh
-  test-ubuntu:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v2
-      - name: Run Pester tests
         run: |
-          Set-PSRepository -Name 'PSGallery' -InstallationPolicy 'Trusted'
-          Install-Module -Name 'Pester' -Confirm:$false -Force
-          Install-Module -Name 'PSScriptAnalyzer' -Confirm:$false -Force
-          $Path = Get-ChildItem -Path 'IPv4Toolbox' -Recurse -Directory -Filter 'Tests' | Select-Object -First 1 -ExpandProperty 'FullName' | Resolve-Path -Relative
-          Write-Host $Path
-          Invoke-Pester -Path $Path -Output 'Detailed'
-        shell: pwsh
-  test-macos:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v2
+          Install-Module Pester -RequiredVersion 5.5.0 -Scope CurrentUser -Force -SkipPublisherCheck
+          Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Scope CurrentUser -Force
       - name: Run Pester tests
-        run: |
-          Set-PSRepository -Name 'PSGallery' -InstallationPolicy 'Trusted'
-          Install-Module -Name 'Pester' -Confirm:$false -Force
-          Install-Module -Name 'PSScriptAnalyzer' -Confirm:$false -Force
-          $Path = Get-ChildItem -Path 'IPv4Toolbox' -Recurse -Directory -Filter 'Tests' | Select-Object -First 1 -ExpandProperty 'FullName' | Resolve-Path -Relative
-          Write-Host $Path
-          Invoke-Pester -Path $Path -Output 'Detailed'
         shell: pwsh
+        run: |
+          Import-Module Pester -RequiredVersion 5.5.0 -Force
+          Import-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Force
+          Invoke-Pester -Path ./Tests -Output Detailed -CI
