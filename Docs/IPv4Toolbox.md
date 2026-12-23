@@ -2,7 +2,7 @@
 Module Name: IPv4Toolbox
 Module Guid: b1a4c4a0-f480-4831-a6e0-141487f746b4
 Download Help Link: https://raw.githubusercontent.com/roberttoups/IPv4Toolbox/master/en-US/IPv4Toolbox-help.xml
-Help Version: 0.6.0
+Help Version: 0.7.0
 Locale: en-US
 ---
 
@@ -57,6 +57,10 @@ Tests a string to determine if it is a valid IPv4 Address (0.0.0.0 to 255.255.25
 ### [Test-IPv4AddressWithinRange](Test-IPv4AddressWithinRange.md)
 
 Evaluates if an IPv4 Address is equal or within an IPv4 Address range.
+
+### [Test-IPv4AddressWithinSubnet](Test-IPv4AddressWithinSubnet.md)
+
+Evaluates if an IPv4 Address is within an IPv4 Subnet range.
 
 ### [Test-PrivateIPv4Address](Test-PrivateIPv4Address.md)
 

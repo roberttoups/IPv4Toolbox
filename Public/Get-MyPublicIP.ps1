@@ -52,12 +52,26 @@ function Get-MyPublicIP {
     [String]
     $Uri = 'https://ipinfo.io/ip'
   )
+
   begin {}
 
   process {
     Write-Verbose -Message "Querying $Uri"
-    ((Invoke-WebRequest -Uri $Uri).Content).Trim()
+    $ArgumentCollection = @{
+      Uri         = $Uri
+      ErrorAction = 'Stop'
+    }
+    try {
+      ((Invoke-WebRequest @ArgumentCollection).Content).Trim()
+    } catch {
+      $SpecificReason = "Unable to reach $Uri with current network connection."
+      $ErrorMessage = $PSItem.Exception.Message
+      Write-Verbose -Message "($ErrorMessage): $SpecificReason Exiting."
+      $null
+    }
+
   }
 
   end {}
+
 }

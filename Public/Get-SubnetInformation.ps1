@@ -34,6 +34,7 @@
   Subnet              : 192.168.0.0/23
   FirstIPv4Address    : 192.168.0.1
   LastIPv4Address     : 192.168.1.254
+  TotalAddresses      : 512
   TotalHosts          : 510
   AWSFirstIPv4Address : 192.168.0.4
   AWSTotalHosts       : 507
@@ -50,6 +51,7 @@
   Subnet              : 8.8.0.0/21
   FirstIPv4Address    : 8.8.0.1
   LastIPv4Address     : 8.8.7.254
+  TotalAddresses      : 2048
   TotalHosts          : 2046
   AWSFirstIPv4Address :
   AWSTotalHosts       :
@@ -66,6 +68,7 @@
   Subnet              : 10.0.0.0/12
   FirstIPv4Address    : 10.0.0.1
   LastIPv4Address     : 10.15.255.254
+  TotalAddresses      : 1048576
   TotalHosts          : 1048574
   AWSFirstIPv4Address :
   AWSTotalHosts       :
@@ -82,10 +85,28 @@
   Subnet              : 10.0.0.0/28
   FirstIPv4Address    : 10.0.0.1
   LastIPv4Address     : 10.0.0.14
+  TotalAddresses      : 16
   TotalHosts          : 14
   AWSFirstIPv4Address :
   AWSTotalHosts       :
   PrivateAddressSpace :
+
+.EXAMPLE
+
+  Get-SubnetInformation -CIDR 192.168.12.0/23
+
+  SubnetId            : 192.168.12.0
+  BroadcastAddress    : 192.168.13.255
+  SubnetMask          : 255.255.254.0
+  Prefix              : 23
+  Subnet              : 192.168.12.0/23
+  FirstIPv4Address    : 192.168.12.1
+  LastIPv4Address     : 192.168.13.254
+  TotalAddresses      : 512
+  TotalHosts          : 510
+  AWSFirstIPv4Address : 192.168.12.4
+  AWSTotalHosts       : 507
+  PrivateAddressSpace : True
 
 .NOTES
 
@@ -103,20 +124,44 @@ function Get-SubnetInformation {
   )]
   [OutputType([PSCustomObject])]
   param (
+    # The IPv4 Address
     [Parameter(
+      ParameterSetName = 'Prefix',
+      Position = 0,
       Mandatory = $true,
-      ValueFromPipeline = $true
+      ValueFromPipeline = $true,
+      HelpMessage = 'The IPv4 Address'
     )]
-    [Alias('IPAddress')]
+    [ValidatePattern(
+      '^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$'
+    )]
+    [Parameter(
+      ParameterSetName = 'SubnetMask',
+      Mandatory = $true,
+      HelpMessage = 'The IPv4 Address'
+    )]
     [ValidatePattern(
       '^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$'
     )]
     [String]
     $IPv4Address,
 
+    # The network prefix
+    [Parameter(
+      Mandatory = $false,
+      Position = 1,
+      ParameterSetName = 'Prefix',
+      HelpMessage = 'The network prefix'
+    )]
+    [ValidateRange(8 , 30)]
+    [Int32]
+    $Prefix = 24,
+
+    # The subnet mask of the network
     [Parameter(
       Mandatory = $true,
-      ParameterSetName = 'SubnetMask'
+      ParameterSetName = 'SubnetMask',
+      HelpMessage = 'The subnet mask of the network'
     )]
     [Alias('Mask')]
     [ValidateSet(
@@ -149,17 +194,23 @@ function Get-SubnetInformation {
     [String]
     $SubnetMask,
 
+    # The CIDR address
     [Parameter(
-      Mandatory = $false,
-      ParameterSetName = 'Prefix'
+      Mandatory = $true,
+      ParameterSetName = 'CIDR',
+      HelpMessage = 'The CIDR address'
     )]
-    [ValidateRange(8 , 30)]
-    [Int32]
-    $Prefix = 24,
+    [ValidatePattern(
+      '^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])/([8-9]|[1-2][0-9]|3[0])$'
+    )]
+    [String]
+    $CIDR,
 
+    # This switch omits the reporting of Private Address Space for the subnet and any associated AWS information
     [Parameter(
       Mandatory = $false,
-      ParameterSetName = 'Prefix'
+      ParameterSetName = 'Prefix',
+      HelpMessage = 'This switch omits the reporting of Private Address Space for the subnet and any associated AWS information'
     )]
     [Switch]
     $NoPrivateAddressSpace
@@ -170,10 +221,16 @@ function Get-SubnetInformation {
   process {
     Write-Verbose -Message "IPv4Address: $IPv4Address"
     Write-Verbose -Message "Parameter Set: $($PSCmdlet.ParameterSetName)"
+    if($PSCmdlet.ParameterSetName -eq 'CIDR') {
+      $IPv4Address = $CIDR.Split('/')[0]
+      $Prefix = $CIDR.Split('/')[1]
+    }
     if($IPv4Address) {
       $IPv4AddressObject = [System.Net.IPAddress]::Parse($IPv4Address)
       if($PSCmdlet.ParameterSetName -eq 'Prefix') {
-        $SubnetMaskObject = [System.Net.IPAddress]::Parse((ConvertTo-IPv4 -Integer ([System.Convert]::ToInt64(("1" * $Prefix + "0" * (32 - $Prefix)), 2))))
+        $SubnetMaskObject = [System.Net.IPAddress]::Parse((ConvertTo-IPv4 -Integer ([System.Convert]::ToInt64(('1' * $Prefix + '0' * (32 - $Prefix)), 2))))
+      } elseif($PSCmdlet.ParameterSetName -eq 'CIDR') {
+        $SubnetMaskObject = [System.Net.IPAddress]::Parse((ConvertTo-IPv4 -Integer ([System.Convert]::ToInt64(('1' * $Prefix + '0' * (32 - $Prefix)), 2))))
       } elseif($PSCmdlet.ParameterSetName -eq 'SubnetMask') {
         $SubnetMaskObject = [System.Net.IPAddress]::Parse($SubnetMask)
         $TempTable = Get-PrefixTable
@@ -216,6 +273,7 @@ function Get-SubnetInformation {
         'Subnet'              = "$($SubnetAddressObject.IPAddressToString)/$Prefix"
         'FirstIPv4Address'    = $FirstAddress
         'LastIPv4Address'     = $LastAddress
+        'TotalAddresses'      = ($Hosts + 2)
         'TotalHosts'          = $Hosts
         'AWSFirstIPv4Address' = $AWSFirstIPv4Address
         'AWSTotalHosts'       = $AWSTotalHosts
@@ -228,4 +286,5 @@ function Get-SubnetInformation {
   }
 
   end {}
+
 }

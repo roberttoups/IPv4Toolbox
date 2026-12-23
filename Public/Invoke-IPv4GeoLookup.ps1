@@ -33,7 +33,7 @@
 
 .NOTES
 
-  Do not use this function multiple times a second or you will be rate limited.
+  Do not use this function more than 40 times per minute as you will be rate limited. Also be aware that this function does not use SSL in communicating to ip-api.com.
 
 .LINK
 
@@ -49,7 +49,6 @@ function Invoke-IPv4GeoLookup {
       ValueFromPipeline = $true,
       Mandatory = $true
     )]
-    [Alias('IPAddress')]
     [ValidatePattern(
       '^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$'
     )]
@@ -57,25 +56,22 @@ function Invoke-IPv4GeoLookup {
     $IPv4Address
   )
 
-  begin {
-
-  }
+  begin {}
 
   process {
-    $Uri = "http://ip-api.com/json/$IPv4Address"
+    $Uri = "http://ip-api.com/json/$($IPv4Address)?fields=21233663"
     Write-Verbose -Message "Invoking $Uri"
     $Output = Invoke-WebRequest -Uri $Uri |
       Select-Object -ExpandProperty 'Content' |
       ConvertFrom-Json
     if($Output.lat -and $Output.lon) {
-      Write-Verbose -Message "Found GeoIP Information"
+      Write-Verbose -Message 'Found GeoIP Information'
       $Link = "https://www.google.com/maps?q=$($Output.lat),$($Output.lon)"
       Add-Member -InputObject $Output -MemberType 'NoteProperty' -Name 'mapReference' -Value $Link
     }
     $Output
   }
 
-  end {
+  end {}
 
-  }
 }

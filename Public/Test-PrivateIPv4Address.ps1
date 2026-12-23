@@ -40,7 +40,6 @@ function Test-PrivateIPv4Address {
       Mandatory = $true,
       ValueFromPipeline = $true
     )]
-    [Alias('IPAddress')]
     [ValidatePattern(
       '^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$'
     )]
@@ -55,11 +54,13 @@ function Test-PrivateIPv4Address {
     if($FirstOctet -ne '192' -and
       $FirstOctet -ne '172' -and
       $FirstOctet -ne '100' -and
+      $FirstOctet -ne '169' -and
       $FirstOctet -ne '10'
     ) {
       Write-Verbose -Message 'IPv4 Address is not in a private address space'
       $false
     } else {
+      # https://datatracker.ietf.org/doc/html/rfc6890
       $PrivateAddressCollection = DATA {
         # RFC 1918
         @{
@@ -82,6 +83,24 @@ function Test-PrivateIPv4Address {
           # 100.64.0.0/10
           FirstIPv4Address = '100.64.0.0'
           LastIPv4Address  = '100.127.255.255'
+        }
+        # RFC 3927
+        @{
+          # 169.254.0.0/10
+          FirstIPv4Address = '169.254.0.0'
+          LastIPv4Address  = '169.254.255.255'
+        }
+        # RFC 6890
+        @{
+          # 192.0.0.0/24
+          FirstIPv4Address = '192.0.0.0'
+          LastIPv4Address  = '192.0.0.255'
+        }
+        # RFC 6333
+        @{
+          # 192.0.0.0/29
+          FirstIPv4Address = '192.0.0.0'
+          LastIPv4Address  = '192.0.0.7'
         }
       }
       $Found = $false
@@ -107,4 +126,5 @@ function Test-PrivateIPv4Address {
   }
 
   end {}
+
 }

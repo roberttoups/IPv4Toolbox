@@ -4,7 +4,7 @@
 
 ## Description
 
-Module to simplify the manipulation, discovery, and testing of IPv4 Addresses .
+Module to simplify the manipulation, discovery, and testing of IPv4 Addresses.
 
 ## How to deploy from the PowerShell Gallery
 
@@ -22,7 +22,7 @@ Install-Module -Name 'IPv4Toolbox' -Scope 'CurrentUser'
 Update-Module -Name 'IPv4Toolbox' -Scope 'CurrentUser'
 ```
 
-### PowerShell Desired State Configuration
+## PowerShell Desired State Configuration Deployment
 
 The PackageManagement module should be at least version 1.1.7.0 for the following property information to be correct.
 
@@ -43,17 +43,45 @@ PackageManagement IPv4Toolbox {
 }
 ```
 
+## Deployment for Air-Gapped Systems
+
+1. Download the desired version of the module from the [Release Page](https://github.com/roberttoups/IPv4Toolbox/releases).
+2. Copy the module to the desired location using the appropriate security controls.
+3. Add the module to the PowerShell module path targeting usage audience.
+
+### PowerShell Module Location
+
+Depending on access to the module, your target module will be different. Below are methods for determining the location to copy the module.
+
+```powershell
+# Current User Profile on PowerShell 7
+$env:PSModulePath.Split(':')[0]
+# All Users Profile on PowerShell 7
+$env:PSModulePath.Split(':')[1]
+
+# Current User Profile on Windows PowerShell 3+
+$env:PSModulePath.Split(';')[0]
+# All Users Profile on Windows PowerShell 3+
+$env:PSModulePath.Split(';')[1]
+
+```
+
 ## What's New
 
-### 0.6.0
+### 0.7.0
 
-- Added [Test-IPv4Address](Docs/Test-IPv4Address.md) function
-- Added [ConvertFrom-InverseAddress](Docs/ConvertFrom-InverseAddress.md) function
-- [Invoke-IPv4GeoLookup](Docs/Invoke-IPv4GeoLookup.md) accepts input from the command line
-- Migrating functions to use HTTPS APIs
-- Increased verbosity of functions
-- Cleaned up documentation
-- Example animations
+- **BREAKING CHANGE:** The alias `-IPAddress` for `-IPv4Address` has been removed. It was inconsistently used in the module and interrupted autocomplete functionality. It was used on the following functions:
+  - [Get-SubnetInformation](Docs/Get-SubnetInformation.md)
+  - [Invoke-IPv4GeoLookup](Docs/Invoke-IPv4GeoLookup.md)
+  - [Test-PrivateIPv4Address](Docs/Test-PrivateIPv4Address.md)
+- Updated function parameter help to be more...helpful.
+- Added [Test-IPv4AddressWithinSubnet](Docs/Test-IPv4AddressWithinSubnet.md) function
+- Updated error handling for [Get-MyPublicIP](Docs/Get-MyPublicIP.md) so it will output `$null` on failure instead of throwing an error. Using the `-Verbose` switch will output the error message.
+- More IPv4 Address attribute information exported from the [Invoke-IPv4GeoLookup](Docs/Invoke-IPv4GeoLookup.md) function.
+- Added RFC 3927, RFC 6333 & RFC 6890 detection for private IPv4 Addresses in [Test-PrivateIPv4Address](Docs/Test-PrivateIPv4Address.md).
+- [Get-SubnetInformation](Docs/Get-SubnetInformation.md) now supports CIDR address input.
+- [Get-SubnetInformation](Docs/Get-SubnetInformation.md) now reports total addresses and total hosts.
+- [Out-SubnetRange](Docs/Out-SubnetRange.md) now supports CIDR address input.
 
 ## Functions
 
@@ -122,6 +150,12 @@ Tests a string to determine if it is a valid IPv4 Address (0.0.0.0 to 255.255.25
 Evaluates if an IPv4 Address is equal or within an IPv4 Address range.
 
 ![Test-IPv4AddressWithinRange](Examples/Graphics/Test-IPv4AddressWithinRange.gif)
+
+### [Test-IPv4AddressWithinSubnet](Docs/Test-IPv4AddressWithinSubnet.md)
+
+Evaluates if an IPv4 Address is within an IPv4 Subnet range.
+
+![Test-IPv4AddressWithinSubnet](Examples/Graphics/Test-IPv4AddressWithinSubnet.gif)
 
 ### [Test-PrivateIPv4Address](Docs/Test-PrivateIPv4Address.md)
 

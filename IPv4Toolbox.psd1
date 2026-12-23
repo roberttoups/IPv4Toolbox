@@ -12,7 +12,7 @@
   RootModule        = 'IPv4Toolbox.psm1'
 
   # Version number of this module.
-  ModuleVersion     = '0.6.0'
+  ModuleVersion     = '0.7.0'
 
   # Supported PSEditions
   # CompatiblePSEditions = @()
@@ -81,6 +81,7 @@
     'Split-Subnet'
     'Test-IPv4Address'
     'Test-IPv4AddressWithinRange'
+    'Test-IPv4AddressWithinSubnet'
     'Test-PrivateIPv4Address'
   )
 

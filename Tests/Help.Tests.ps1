@@ -1,122 +1,37 @@
-$script:ModuleName = 'IPv4Toolbox'
+$modulePath = Join-Path (Split-Path $PSScriptRoot -Parent) 'IPv4Toolbox.psd1'
+Import-Module $modulePath -Force
+$exceptions = @(Get-Content (Join-Path $PSScriptRoot 'Help.Exceptions.txt'))
+$commandCases = @(Get-Command -Module IPv4Toolbox -CommandType Function | Where-Object Name -NotIn $exceptions | ForEach-Object { @{ CommandName = $_.Name } })
 
-$ModuleBasePath = Split-Path -Path $PSScriptRoot -Parent
+Describe 'Public command help' {
+  BeforeAll {
+    Import-Module (Join-Path (Split-Path $PSScriptRoot -Parent) 'IPv4Toolbox.psd1') -Force
+    $commonParameters = @('Debug', 'ErrorAction', 'ErrorVariable', 'InformationAction', 'InformationVariable', 'OutBuffer', 'OutVariable', 'PipelineVariable', 'ProgressAction', 'Verbose', 'WarningAction', 'WarningVariable')
+  }
 
-$ExceptionsPath = Join-Path -Path $PSScriptRoot -ChildPath 'Help.Exceptions.txt'
-# Get the list of functions we are not going to run tests against
-if((Test-Path -Path $ExceptionsPath) -eq $false) {
-  throw "Unable to locate $ExceptionsPath"
-}
-$FunctionHelpTestExceptions = Get-Content -Path $ExceptionsPath
+  It '<CommandName> has a description and example' -TestCases $commandCases {
+    param($CommandName)
+    $help = Get-Help $CommandName -Full
+    $help.Synopsis | Should -Not -BeLike '*`[`<CommonParameters`>`]*'
+    $help.Description | Should -Not -BeNullOrEmpty
+    $help.Examples.Example[0].Code | Should -Not -BeNullOrEmpty
+    $help.Examples.Example[0].Remarks.Text | Should -Not -BeNullOrEmpty
+  }
 
-# Removes all versions of the module from the session before importing
-Get-Module -Name $ModuleName |
-  Remove-Module
-
-$ModulePath = Join-Path -Path $ModuleBasePath -ChildPath "$ModuleName.psd1"
-$Module = Import-Module -Name $ModulePath -PassThru -ErrorAction 'Stop'
-$CommandList = Get-Command -Module $Module -CommandType Cmdlet, Function  # Not alias
-
-## When testing help, remember that help is cached at the beginning of each session.
-## To test, restart session.
-# InModuleScope 'IPv4Toolbox' {
-foreach ($Command in $CommandList) {
-  $CommandName = $Command.Name
-
-  # Skip all functions that are on the exclusions list
-  if ($script:FunctionHelpTestExceptions -contains $CommandName) { continue } ## may not be correct check with a function that needs exceptions
-
-  # The module-qualified command fails on Microsoft.PowerShell.Archive CmdLets
-  $script:Help = Get-Help $CommandName -ErrorAction 'SilentlyContinue'
-
-  Describe "Test help for $CommandName" -Tag 'Help' {
-
-    Context "Test documentation elements for $CommandName" {
-      # If help is not found, synopsis in auto-generated help is the syntax diagram
-      It "Should not be auto-generated" {
-        $Help.Synopsis |
-          Should -Not -BeLike '*`[`<CommonParameters`>`]*'
-      }
-
-      # Should be a description for every function
-      It "Gets description for $CommandName" {
-        $Help.Description |
-          Should -Not -BeNullOrEmpty
-      }
-
-      # Should be at least one example
-      It "Gets example code from $CommandName" {
-        ($Help.Examples.Example |
-            Select-Object -First 1).Code |
-            Should -Not -BeNullOrEmpty
-      }
-
-      # Should be at least one example description
-      It "Gets example help from $CommandName" {
-        ($Help.Examples.Example.Remarks |
-            Select-Object -First 1).Text |
-            Should -Not -BeNullOrEmpty
-      }
+  It '<CommandName> documents its parameters accurately' -TestCases $commandCases {
+    param($CommandName)
+    $command = Get-Command $CommandName
+    $help = Get-Help $CommandName -Full
+    $parameters = @($command.ParameterSets.Parameters | Where-Object Name -NotIn $commonParameters | Sort-Object Name -Unique)
+    foreach ($parameter in $parameters) {
+      $parameterHelp = @($help.Parameters.Parameter | Where-Object Name -EQ $parameter.Name)
+      $parameterHelp.Count | Should -Be 1 -Because "$CommandName should document $($parameter.Name)"
+      $parameterHelp[0].Description.Text | Should -Not -BeNullOrEmpty -Because "$CommandName should describe $($parameter.Name)"
+      $parameterHelp[0].Required | Should -Be $parameter.IsMandatory.ToString() -Because "$CommandName should document whether $($parameter.Name) is mandatory"
+      $parameterHelp[0].ParameterValue.Trim() | Should -Be $parameter.ParameterType.Name -Because "$CommandName should document the type of $($parameter.Name)"
     }
-
-    Context "Test parameter help for $CommandName" {
-
-      $Common = @(
-        'Debug'
-        'ErrorAction'
-        'ErrorVariable'
-        'InformationAction'
-        'InformationVariable'
-        'OutBuffer'
-        'OutVariable'
-        'PipelineVariable'
-        'Verbose'
-        'WarningAction'
-        'WarningVariable'
-      )
-
-      $ParameterCollection = $Command.ParameterSets.Parameters |
-        Sort-Object -Property Name -Unique |
-        Where-Object -Property Name -NotIn $common
-      $ParameterNameList = @($ParameterCollection.Name)
-      $HelpParameterNames = @($Help.Parameters.Parameter.Name |
-          Sort-Object -Unique
-      )
-      foreach ($Parameter in $ParameterCollection) {
-        $ParameterName = $Parameter.Name
-        $script:ParameterHelp = $Help.Parameters.Parameter |
-          Where-Object 'Name' -EQ $ParameterName
-        # Should be a description for every parameter
-        It "Gets help for parameter: $ParameterName : in $CommandName" {
-          # Write-Host $ParameterHelp.Description.Text
-          $ParameterHelp.Description.Text |
-            Should -Not -BeNullOrEmpty
-        }
-
-        $script:CodeMandatory = $Parameter.IsMandatory.toString()
-        # Required value in Help should match IsMandatory property of parameter
-        It "Help for $ParameterName parameter in $CommandName has correct Mandatory value" {
-          $ParameterHelp.Required |
-            Should -Be $CodeMandatory
-        }
-
-        # Parameter type in Help should match code
-        $script:CodeType = $Parameter.ParameterType.Name
-        It "Help for $CommandName has correct parameter type for $ParameterName" {
-          # To avoid calling Trim method on a null object.
-          $HelpType = if ($ParameterHelp.ParameterValue) { $ParameterHelp.ParameterValue.Trim() }
-          $HelpType |
-            Should -Be $CodeType
-        }
-      }
-
-      foreach ($HelpParameterName in $HelpParameterNames) {
-        # Shouldn't find extra parameters in help.
-        It "Finds help parameter in code: $HelpParameterName" {
-          $HelpParameterName -in $ParameterNameList |
-            Should -Be $true
-        }
-      }
+    foreach ($parameterHelp in $help.Parameters.Parameter) {
+      $parameterHelp.Name | Should -BeIn $parameters.Name -Because "$CommandName should not document nonexistent parameters"
     }
   }
 }

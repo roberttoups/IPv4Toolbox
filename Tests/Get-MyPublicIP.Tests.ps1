@@ -1,50 +1,28 @@
-$ModuleName = 'IPv4Toolbox'
-$script:FunctionName = 'Get-MyPublicIP'
-$ParentPath = Split-Path -Path $PSScriptRoot -Parent
-$ModulePath = Join-Path -Path $ParentPath -ChildPath "$($ModuleName).psm1"
-Get-Module  -Name $ModuleName |
-  Remove-Module -Force
-Import-Module $ModulePath -Force
+BeforeAll {
+  Import-Module (Join-Path (Split-Path $PSScriptRoot -Parent) 'IPv4Toolbox.psd1') -Force
+}
 
-InModuleScope $ModuleName {
-  Describe "Basic function unit tests for $FunctionName" -Tags @('Build', 'Unit') {
-    $TestCollection = @()
-    $Uri = 'https://ipv4.icanhazip.com'
-    $TestCollection += [PSCustomObject]@{
-      Name   = $Uri
-      Result = ((Invoke-WebRequest -Uri $Uri).Content).Trim()
+Describe 'Get-MyPublicIP' {
+  Context 'when the service responds' {
+    BeforeEach {
+      Mock Invoke-WebRequest -ModuleName IPv4Toolbox { [PSCustomObject]@{ Content = " 203.0.113.5`n" } }
     }
-    $Uri = 'https://v4.ident.me'
-    $TestCollection += [PSCustomObject]@{
-      Name   = $Uri
-      Result = ((Invoke-WebRequest -Uri $Uri).Content).Trim()
+
+    It 'returns the trimmed response from the requested service' -TestCases @(
+      @{ Uri = 'https://ipv4.icanhazip.com' }
+      @{ Uri = 'https://v4.ident.me' }
+      @{ Uri = 'https://ifconfig.me/ip' }
+      @{ Uri = 'https://ipinfo.io/ip' }
+    ) {
+      param($Uri)
+      $expectedUri = $Uri
+      Get-MyPublicIP -Uri $Uri | Should -Be '203.0.113.5'
+      Should -Invoke Invoke-WebRequest -ModuleName IPv4Toolbox -Times 1 -Exactly -ParameterFilter { $Uri -eq $expectedUri } -Scope It
     }
-    $Uri = 'https://ifconfig.me/ip'
-    $TestCollection += [PSCustomObject]@{
-      Name   = $Uri
-      Result = ((Invoke-WebRequest -Uri $Uri).Content).Trim()
-    }
-    $Uri = 'https://ipinfo.io/ip'
-    $TestCollection += [PSCustomObject]@{
-      Name   = $Uri
-      Result = ((Invoke-WebRequest -Uri $Uri).Content).Trim()
-    }
-    Context "Testing return by $FunctionName" {
-      foreach($Test in $TestCollection) {
-        $Result = Get-MyPublicIp -Uri $Test.Name
-        $TestCase = @{
-          Result     = $Result
-          TestResult = $Test.Result
-        }
-        It "Return should be '$($Test.Result)' for $($Test.Name)" -TestCases $TestCase {
-          param (
-            $Result,
-            $TestResult
-          )
-          $Result -eq $TestResult |
-            Should -Be $true
-        }
-      }
-    }
+  }
+
+  It 'returns no result when the service fails' {
+    Mock Invoke-WebRequest -ModuleName IPv4Toolbox { throw 'network failure' }
+    Get-MyPublicIP | Should -BeNullOrEmpty
   }
 }

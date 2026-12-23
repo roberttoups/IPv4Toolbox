@@ -44,7 +44,9 @@ function Test-IPv4AddressWithinRange {
       Mandatory = $true
     )]
     [Alias('StartingIpAddress')]
-    [ValidatePattern('^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$')]
+    [ValidatePattern(
+      '^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$'
+    )]
     [String]
     $FirstIPv4Address,
 
@@ -52,7 +54,9 @@ function Test-IPv4AddressWithinRange {
       Mandatory = $true
     )]
     [Alias('EndingIpAddress')]
-    [ValidatePattern('^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$')]
+    [ValidatePattern(
+      '^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$'
+    )]
     [String]
     $LastIPv4Address,
 
@@ -60,13 +64,15 @@ function Test-IPv4AddressWithinRange {
       Mandatory = $true
     )]
     [Alias('TestingIpAddress')]
-    [ValidatePattern('^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$')]
+    [ValidatePattern(
+      '^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$'
+    )]
     [String]
     $TestIPv4Address
   )
-  begin {
 
-  }
+  begin {}
+
   process {
     Write-Verbose -Message "FirstIPv4Address: $FirstIPv4Address"
     $FirstInt64 = ConvertTo-Int64 -IPv4Address $FirstIPv4Address
@@ -74,17 +80,18 @@ function Test-IPv4AddressWithinRange {
     Write-Verbose -Message " LastIPv4Address: $LastIPv4Address"
     $LastInt64 = ConvertTo-Int64 -IPv4Address $LastIPv4Address
     Write-Verbose -Message "       LastInt64: $LastInt64"
+    Write-Verbose -Message " TestIPv4Address: $TestIPv4Address"
     $TestInt64 = ConvertTo-Int64 -IPv4Address $TestIPv4Address
     Write-Verbose -Message "       TestInt64: $TestInt64"
     if($FirstInt64 -le $TestInt64 -and $LastInt64 -ge $TestInt64) {
-      Write-Verbose -Message "TestIPv4Address is within FirstIPv4Address and LastIPv4Address"
+      Write-Verbose -Message 'TestIPv4Address is within FirstIPv4Address and LastIPv4Address'
       $true
     } else {
-      Write-Verbose -Message "TestIPv4Address is not within FirstIPv4Address and LastIPv4Address"
+      Write-Verbose -Message 'TestIPv4Address is not within FirstIPv4Address and LastIPv4Address'
       $false
     }
   }
-  end {
 
-  }
+  end {}
+
 }

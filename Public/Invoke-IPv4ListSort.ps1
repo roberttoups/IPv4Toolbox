@@ -87,9 +87,7 @@ function Invoke-IPv4ListSort {
     $Descending
   )
 
-  begin {
-
-  }
+  begin {}
 
   process {
     $SingleIpRegEx = '^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$'
@@ -112,18 +110,17 @@ function Invoke-IPv4ListSort {
       }
     }
     if($Descending) {
-      Write-Verbose -Message "Sorting IPv4 Addresses in Descending order"
+      Write-Verbose -Message 'Sorting IPv4 Addresses in Descending order'
       [System.Array]$SortedIPv4AddressList = $ValidatedIPv4AddressList |
         Sort-Object -Property @{Expression = { $_ -as [System.Version] } } -Descending -Unique
     } else {
-      Write-Verbose -Message "Sorting IPv4 Addresses in Ascending order"
+      Write-Verbose -Message 'Sorting IPv4 Addresses in Ascending order'
       [System.Array]$SortedIPv4AddressList = $ValidatedIPv4AddressList |
         Sort-Object -Property @{Expression = { $_ -as [System.Version] } } -Unique
     }
     $SortedIPv4AddressList
   }
 
-  end {
+  end {}
 
-  }
 }
