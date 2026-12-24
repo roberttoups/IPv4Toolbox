@@ -99,7 +99,7 @@ function Invoke-IPv4ListSort {
 
   process {
     $SingleIpRegEx = '^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$'
-    $SubnetRangeRegEx = '^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])/([8-9]|[1-2][0-9]|3[0])$'
+    $SubnetRangeRegEx = '^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])/([8-9]|[1-2][0-9]|3[01])$'
     [Int64]$AddressCount = 0
     $ValidatedIPv4AddressList = foreach($IPv4Address in $IPv4AddressList) {
       if($IPv4Address -match '/32$') {
@@ -117,7 +117,9 @@ function Invoke-IPv4ListSort {
         Write-Verbose -Message "Subnet: $IPv4Address"
         $IPAddress = $IPv4Address.Split('/')[0]
         $Prefix = $IPv4Address.Split('/')[1]
-        $AddressCount += [Int64][System.Math]::Pow(2, 32 - [Int32]$Prefix) - 2
+        $RangeCount = [Int64][System.Math]::Pow(2, 32 - [Int32]$Prefix)
+        if([Int32]$Prefix -lt 31) { $RangeCount -= 2 }
+        $AddressCount += $RangeCount
         if($AddressCount -gt $MaxAddresses) {
           throw "Address count exceeds the limit of $MaxAddresses. Increase -MaxAddresses to process more."
         }

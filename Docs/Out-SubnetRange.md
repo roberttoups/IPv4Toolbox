@@ -29,6 +29,7 @@ Out-SubnetRange -CIDR <String> [<CommonParameters>]
 
 ## DESCRIPTION
 Outputs a list of IPv4 Addresses from a CIDR address range.
+Both addresses of a /31 and the single address of a /32 are included.
 
 ## EXAMPLES
 
