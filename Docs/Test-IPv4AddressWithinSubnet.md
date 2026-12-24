@@ -25,6 +25,8 @@ Test-IPv4AddressWithinSubnet [-TestIPv4Address] <String> -CIDR <String> [<Common
 
 ## DESCRIPTION
 Evaluates if an IPv4 Address is within an IPv4 Subnet range.
+The network and broadcast addresses are included; membership does not imply
+that an address is a usable host.
 
 ## EXAMPLES
 

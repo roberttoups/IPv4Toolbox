@@ -11,6 +11,7 @@
     </command:details>
     <maml:description>
       <maml:para>Converts an Inverse Address to either an IPv4 Address or Subnet in CIDR address format.</maml:para>
+      <maml:para>The DNS suffix is case-insensitive, and a trailing dot is accepted.</maml:para>
     </maml:description>
     <command:syntax>
       <command:syntaxItem>
@@ -424,6 +425,12 @@
           </dev:type>
           <dev:defaultValue>None</dev:defaultValue>
         </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>NoPrivateAddressSpace</maml:name>
+          <maml:description><maml:para>Omit private address space and associated AWS information.</maml:para></maml:description>
+          <dev:type><maml:name>System.Management.Automation.SwitchParameter</maml:name><maml:uri /></dev:type>
+          <dev:defaultValue>False</dev:defaultValue>
+        </command:parameter>
       </command:syntaxItem>
       <command:syntaxItem>
         <maml:name>Get-SubnetInformation</maml:name>
@@ -488,6 +495,12 @@
             <maml:uri />
           </dev:type>
           <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>NoPrivateAddressSpace</maml:name>
+          <maml:description><maml:para>Omit private address space and associated AWS information.</maml:para></maml:description>
+          <dev:type><maml:name>System.Management.Automation.SwitchParameter</maml:name><maml:uri /></dev:type>
+          <dev:defaultValue>False</dev:defaultValue>
         </command:parameter>
       </command:syntaxItem>
     </command:syntax>
@@ -1483,6 +1496,7 @@ True</dev:code>
     </command:details>
     <maml:description>
       <maml:para>Evaluates if an IPv4 Address is within an IPv4 Subnet range.</maml:para>
+      <maml:para>The network and broadcast addresses are included; membership does not imply that an address is a usable host.</maml:para>
     </maml:description>
     <command:syntax>
       <command:syntaxItem>
