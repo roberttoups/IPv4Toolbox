@@ -63,6 +63,7 @@
 .NOTES
 
  This function will output usable IP space.
+ Both addresses of a /31 and the single address of a /32 are included.
 
 .LINK
 
@@ -103,7 +104,7 @@ function Out-SubnetRange {
       HelpMessage = 'The Prefix of the Subnet.',
       ParameterSetName = 'Prefix'
     )]
-    [ValidateRange(8 , 30)]
+    [ValidateRange(8 , 32)]
     [Int32]
     $Prefix = 24,
 
@@ -152,7 +153,7 @@ function Out-SubnetRange {
       HelpMessage = 'The CIDR address'
     )]
     [ValidatePattern(
-      '^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])/([8-9]|[1-2][0-9]|3[0])$'
+      '^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])/([8-9]|[1-2][0-9]|3[0-2])$'
     )]
     [String]
     $CIDR
