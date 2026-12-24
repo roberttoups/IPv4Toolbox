@@ -771,6 +771,7 @@ mapReference : https://www.google.com/maps?q=-27.4766,153.0166</dev:code>
     </command:details>
     <maml:description>
       <maml:para>Sorts an array of IPv4 Addresses.</maml:para>
+      <maml:para>Invalid input is rejected. The default limit is 65536 addresses before deduplication.</maml:para>
     </maml:description>
     <command:syntax>
       <command:syntaxItem>
@@ -798,6 +799,13 @@ mapReference : https://www.google.com/maps?q=-27.4766,153.0166</dev:code>
           </dev:type>
           <dev:defaultValue>False</dev:defaultValue>
         </command:parameter>
+        <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>MaxAddresses</maml:name>
+          <maml:description><maml:para>Maximum number of addresses to process before deduplication.</maml:para></maml:description>
+          <command:parameterValue required="true" variableLength="false">System.Int32</command:parameterValue>
+          <dev:type><maml:name>System.Int32</maml:name><maml:uri /></dev:type>
+          <dev:defaultValue>65536</dev:defaultValue>
+        </command:parameter>
       </command:syntaxItem>
     </command:syntax>
     <command:parameters>
@@ -824,6 +832,13 @@ mapReference : https://www.google.com/maps?q=-27.4766,153.0166</dev:code>
           <maml:uri />
         </dev:type>
         <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>MaxAddresses</maml:name>
+        <maml:description><maml:para>Maximum number of addresses to process before deduplication.</maml:para></maml:description>
+        <command:parameterValue required="true" variableLength="false">System.Int32</command:parameterValue>
+        <dev:type><maml:name>System.Int32</maml:name><maml:uri /></dev:type>
+        <dev:defaultValue>65536</dev:defaultValue>
       </command:parameter>
     </command:parameters>
     <command:inputTypes />
