@@ -13,11 +13,12 @@ Sorts an array of IPv4 Addresses.
 ## SYNTAX
 
 ```
-Invoke-IPv4ListSort [[-IPv4AddressList] <String[]>] [-Descending] [<CommonParameters>]
+Invoke-IPv4ListSort [[-IPv4AddressList] <String[]>] [-Descending] [-MaxAddresses <Int32>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 Sorts an array of IPv4 Addresses.
+Invalid input is rejected. By default at most 65,536 addresses are processed before deduplication; use `-MaxAddresses` to specify a different limit.
 
 ## EXAMPLES
 
@@ -89,6 +90,17 @@ Position: Named
 Default value: False
 Accept pipeline input: False
 Accept wildcard characters: False
+```
+
+### -MaxAddresses
+Maximum number of addresses to process before deduplication. Defaults to 65536.
+
+```yaml
+Type: System.Int32
+Parameter Sets: (All)
+Required: False
+Position: Named
+Default value: 65536
 ```
 
 ### -IPv4AddressList
