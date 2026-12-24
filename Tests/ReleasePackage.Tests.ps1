@@ -8,7 +8,7 @@ Describe 'Release package' {
   It 'contains a valid manifest and can be imported in a fresh PowerShell process' {
     $manifest = Test-ModuleManifest -Path (Join-Path $package 'IPv4Toolbox.psd1') -ErrorAction Stop
     $manifest.Name | Should -Be 'IPv4Toolbox'
-    $script = 'param($path) $ErrorActionPreference = ''Stop''; Import-Module $path -Force; if (@(Get-Command -Module IPv4Toolbox).Count -ne 13) { exit 1 }; if (-not (Get-Help Get-SubnetInformation -Parameter CIDR)) { exit 1 }'
+  $script = 'param($path) $ErrorActionPreference = ''Stop''; Import-Module $path -Force; if (@(Get-Command -Module IPv4Toolbox).Count -ne 17) { exit 1 }; if (-not (Get-Help Get-SubnetInformation -Parameter CIDR)) { exit 1 }'
     $scriptPath = Join-Path $TestDrive 'smoke.ps1'
     Set-Content -LiteralPath $scriptPath -Value $script
     & pwsh -NoProfile -File $scriptPath (Join-Path $package 'IPv4Toolbox.psd1')

@@ -33,6 +33,10 @@
 
   Selects whether the Google Cloud allocation uses a primary subnet range or a secondary range.
 
+.PARAMETER AWSRangeType
+
+  Selects standard AWS address reservations or BYOIP, which reports all addresses in supported AWS subnets.
+
 .EXAMPLE
 
   Get-SubnetInformation -IPv4Address 192.168.0.1 -Prefix 24
@@ -271,7 +275,12 @@ function Get-SubnetInformation {
     )]
     [ValidateSet('Primary', 'Secondary')]
     [String]
-    $GoogleCloudRangeType = 'Primary'
+    $GoogleCloudRangeType = 'Primary',
+
+    [Parameter(Mandatory = $false, HelpMessage = 'AWS subnet address reservation model')]
+    [ValidateSet('Standard', 'BYOIP')]
+    [String]
+    $AWSRangeType = 'Standard'
   )
 
   begin {}
@@ -281,6 +290,9 @@ function Get-SubnetInformation {
     Write-Verbose -Message "Parameter Set: $($PSCmdlet.ParameterSetName)"
     if($GoogleCloudRangeType -eq 'Secondary' -and $CloudProvider -ne 'GCP') {
       throw '-GoogleCloudRangeType can only be used with -CloudProvider GCP.'
+    }
+    if($AWSRangeType -ne 'Standard' -and $CloudProvider -ne 'AWS') {
+      throw '-AWSRangeType can only be used with -CloudProvider AWS.'
     }
     if($PSCmdlet.ParameterSetName -eq 'CIDR') {
       $IPv4Address = $CIDR.Split('/')[0]
@@ -355,7 +367,8 @@ function Get-SubnetInformation {
           -Prefix $Prefix `
           -StartingAddress $StartingAddress `
           -EndingAddress $EndingAddress `
-          -GoogleCloudRangeType $GoogleCloudRangeType
+          -GoogleCloudRangeType $GoogleCloudRangeType `
+          -AWSRangeType $AWSRangeType
       } else {
         $null
       }
