@@ -11,6 +11,7 @@
     </command:details>
     <maml:description>
       <maml:para>Converts an Inverse Address to either an IPv4 Address or Subnet in CIDR address format.</maml:para>
+      <maml:para>The DNS suffix is case-insensitive, and a trailing dot is accepted.</maml:para>
     </maml:description>
     <command:syntax>
       <command:syntaxItem>
