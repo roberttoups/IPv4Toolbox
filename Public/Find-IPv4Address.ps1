@@ -73,7 +73,7 @@ function Find-IPv4Address {
       '/'
       '\'
     )
-    $Text = $Text -replace '\n', ' '
+    $Text = $Text -replace '\s+', ' '
     foreach($Spacer in $SpaceOut) {
       $Text = $Text.Replace($Spacer, ' ')
     }
