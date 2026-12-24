@@ -408,6 +408,7 @@
     </command:details>
     <maml:description>
       <maml:para>Returns the information regarding a subnet that an IPv4 Address exists and returns information regarding Subnet ID, Broadcast Address, Subnet Mask, Network Prefix, First IP Address, Last IP Address, Total Hosts, and AWS related information.</maml:para>
+      <maml:para>Prefixes /8 through /32 are supported. Both addresses of a /31 are treated as usable for point-to-point links; a /32 has one usable address.</maml:para>
     </maml:description>
     <command:syntax>
       <command:syntaxItem>
@@ -909,6 +910,7 @@ mapReference : https://www.google.com/maps?q=-27.4766,153.0166</dev:code>
     </command:details>
     <maml:description>
       <maml:para>Outputs a list of IPv4 Addresses from a CIDR address range.</maml:para>
+      <maml:para>Both addresses of a /31 and the single address of a /32 are included.</maml:para>
     </maml:description>
     <command:syntax>
       <command:syntaxItem>
