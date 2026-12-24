@@ -5,7 +5,8 @@
 
 .DESCRIPTION
 
-  Evaluates if an IPv4 Address is within an IPv4 Subnet range.
+  Evaluates if an IPv4 Address is within an IPv4 Subnet range, including the
+  network and broadcast addresses. This does not test whether it is a usable host.
 
 .PARAMETER TestIPv4Address
 
@@ -111,8 +112,8 @@ function Test-IPv4AddressWithinSubnet {
     $SubnetInformation = Get-SubnetInformation @ArgumentCollection
     Write-Verbose -Message ($SubnetInformation | Out-String)
     $ArgumentCollection = @{
-      FirstIPv4Address = $SubnetInformation.FirstIPv4Address
-      LastIPv4Address  = $SubnetInformation.LastIPv4Address
+      FirstIPv4Address = $SubnetInformation.SubnetId
+      LastIPv4Address  = $SubnetInformation.BroadcastAddress
       TestIPv4Address  = $TestIPv4Address
       ErrorAction      = 'Stop'
     }
