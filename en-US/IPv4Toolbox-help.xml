@@ -699,11 +699,11 @@ PrivateAddressSpace : True</dev:code>
       <command:verb>Invoke</command:verb>
       <command:noun>IPv4GeoLookup</command:noun>
       <maml:description>
-        <maml:para>Returns GeoIP Information from ip-api.com.</maml:para>
+        <maml:para>Returns GeoIP information from ipwho.is over HTTPS. Available fields depend on the provider.</maml:para>
       </maml:description>
     </command:details>
     <maml:description>
-      <maml:para>Returns GeoIP Information from ip-api.com.</maml:para>
+      <maml:para>Returns GeoIP information from ipwho.is over HTTPS. Available fields depend on the provider.</maml:para>
     </maml:description>
     <command:syntax>
       <command:syntaxItem>
@@ -740,7 +740,7 @@ PrivateAddressSpace : True</dev:code>
     <command:returnValues />
     <maml:alertSet>
       <maml:alert>
-        <maml:para>Do not use this function more than 40 times per minute as you will be rate limited. Also be aware that this function does not use SSL in communicating to ip-api.com.</maml:para>
+        <maml:para>The free provider endpoint is limited to 1,000 requests per day per client IP.</maml:para>
       </maml:alert>
     </maml:alertSet>
     <command:examples>
