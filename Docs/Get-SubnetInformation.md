@@ -19,16 +19,17 @@ Get-SubnetInformation [-IPv4Address] <String> [[-Prefix] <Int32>] [-NoPrivateAdd
 
 ### SubnetMask
 ```
-Get-SubnetInformation [-IPv4Address] <String> -SubnetMask <String> [<CommonParameters>]
+Get-SubnetInformation [-IPv4Address] <String> -SubnetMask <String> [-NoPrivateAddressSpace] [<CommonParameters>]
 ```
 
 ### CIDR
 ```
-Get-SubnetInformation -CIDR <String> [<CommonParameters>]
+Get-SubnetInformation -CIDR <String> [-NoPrivateAddressSpace] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 Returns the information regarding a subnet that an IPv4 Address exists and returns information regarding Subnet ID, Broadcast Address, Subnet Mask, Network Prefix, First IP Address, Last IP Address, Total Hosts, and AWS related information.
+Prefixes /8 through /32 are supported. Both addresses of a /31 are treated as usable for point-to-point links; a /32 has one usable address.
 
 ## EXAMPLES
 
@@ -176,7 +177,7 @@ This switch omits the reporting of Private Address Space for the subnet and any 
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
-Parameter Sets: Prefix
+Parameter Sets: (All)
 Aliases:
 
 Required: False

@@ -66,14 +66,14 @@ function Split-Subnet {
     [Parameter(
       Mandatory = $true
     )]
-    [ValidateRange(8 , 30)]
+    [ValidateRange(8 , 32)]
     [Int32]
     $Prefix,
 
     [Parameter(
       Mandatory = $true
     )]
-    [ValidateRange(8 , 30)]
+    [ValidateRange(8 , 32)]
     [Int32]
     $TargetPrefix
   )
@@ -87,11 +87,11 @@ function Split-Subnet {
     } else {
       $SubnetInformation = Get-SubnetInformation -IPv4Address $Subnet -Prefix $Prefix
       $TargetSubnetInformation = Get-SubnetInformation -IPv4Address $Subnet -Prefix $TargetPrefix
-      $SubnetCount = ($SubnetInformation.TotalHosts + 2) / ($TargetSubnetInformation.TotalHosts + 2)
+      $SubnetCount = $SubnetInformation.TotalAddresses / $TargetSubnetInformation.TotalAddresses
       Write-Verbose -Message "Subnet Count: $SubnetCount"
       $Start = (ConvertTo-Int64 -IPv4Address $SubnetInformation.'SubnetId')
       $Output = for ($i = 0; $i -lt $SubnetCount; $i++) {
-        $NewSubnet = ConvertTo-IPv4 -Integer ($Start + (($TargetSubnetInformation.TotalHosts + 2) * $i))
+        $NewSubnet = ConvertTo-IPv4 -Integer ($Start + ($TargetSubnetInformation.TotalAddresses * $i))
         Write-Verbose -Message "New Subnet: $NewSubnet/$TargetPrefix"
         Get-SubnetInformation -IPv4Address $NewSubnet -Prefix $TargetPrefix
       }
