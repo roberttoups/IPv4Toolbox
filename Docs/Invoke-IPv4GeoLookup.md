@@ -8,7 +8,7 @@ schema: 2.0.0
 # Invoke-IPv4GeoLookup
 
 ## SYNOPSIS
-Returns GeoIP Information from ip-api.com.
+Returns GeoIP information from ipwho.is over HTTPS. Available fields depend on the provider.
 
 ## SYNTAX
 
@@ -17,7 +17,7 @@ Invoke-IPv4GeoLookup [-IPv4Address] <String> [<CommonParameters>]
 ```
 
 ## DESCRIPTION
-Returns GeoIP Information from ip-api.com.
+Returns GeoIP information from ipwho.is over HTTPS. Available fields depend on the provider.
 
 ## EXAMPLES
 
@@ -68,8 +68,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 ## OUTPUTS
 
 ## NOTES
-Do not use this function more than 40 times per minute as you will be rate limited.
-Also be aware that this function does not use SSL in communicating to ip-api.com.
+The free provider endpoint is limited to 1,000 requests per day per client IP.
 
 ## RELATED LINKS
 
