@@ -1,11 +1,11 @@
 <#
 .SYNOPSIS
 
-  Returns the information regarding a subnet that an IPv4 Address exists
+  Returns detailed IPv4 subnet values and optional cloud-provider allocation estimates.
 
 .DESCRIPTION
 
-  Returns the information regarding a subnet that an IPv4 Address exists and returns information regarding Subnet ID, Broadcast Address, Subnet Mask, Network Prefix, First IP Address, Last IP Address, Total Hosts, and AWS related information.
+  Returns IPv4 subnet values, including binary forms for the address, netmask, wildcard mask, network, host range, and broadcast address. The result also includes the legacy properties and optional cloud-provider allocation information.
   Prefixes /0 through /32 are supported. Both addresses of a /31 are treated as usable for point-to-point links; a /32 has one usable address.
   PrivateAddressSpace is true when the entire subnet is contained in one of the address ranges recognized by Test-PrivateIPv4Address.
 
@@ -23,7 +23,41 @@
 
 .PARAMETER NoPrivateAddressSpace
 
-  This switch omits the reporting of Private Address Space for the subnet and any associated AWS information
+  This switch omits the reporting of Private Address Space for the subnet and the legacy AWS allocation fields. CloudProvider calculations remain available.
+
+.PARAMETER CloudProvider
+
+  Calculates an assignable IPv4 range for AWS, Azure, Google Cloud (GCP), or Oracle Cloud Infrastructure (OCI). AWS accepts private or publicly routable VPC ranges.
+
+.PARAMETER GoogleCloudRangeType
+
+  Selects whether the Google Cloud allocation uses a primary subnet range or a secondary range.
+
+.EXAMPLE
+
+  Get-SubnetInformation -IPv4Address 192.168.0.1 -Prefix 24
+
+  Address             : 192.168.0.1
+  AddressBinary       : 11000000.10101000.00000000.00000001
+  Netmask             : 255.255.255.0
+  NetmaskBinary       : 11111111.11111111.11111111.00000000
+  Wildcard            : 0.0.0.255
+  WildcardBinary      : 00000000.00000000.00000000.11111111
+  Network             : 192.168.0.0/24
+  HostMin             : 192.168.0.1
+  HostMax             : 192.168.0.254
+  Broadcast           : 192.168.0.255
+  HostsPerNetwork     : 254
+  AddressClass        : Class C
+  AddressScope        : Private Internet
+
+.EXAMPLE
+
+  Get-SubnetInformation -CIDR 10.12.0.0/21 -CloudProvider AWS
+
+  CloudAllocation : @{Provider=AWS; RangeType=; FirstIPv4Address=10.12.0.4; LastIPv4Address=10.12.7.254; AssignableAddresses=2043}
+  AWSFirstIPv4Address : 10.12.0.4
+  AWSTotalHosts       : 2043
 
 .EXAMPLE
 
@@ -112,8 +146,7 @@
 
 .NOTES
 
-  This function will only return results for AWS if the subnet has a prefix greater or equal to 16 and less than or
-  equal 28 and resides in the Private Address Space.
+  Cloud allocation estimates apply provider-specific reservations and supported prefix limits. AWS and Azure reserve five addresses, Google Cloud primary ranges reserve four, Google Cloud secondary ranges reserve none, and OCI reserves three. Provider service features can impose additional limits.
 
 .LINK
 
@@ -222,7 +255,23 @@ function Get-SubnetInformation {
       HelpMessage = 'This switch omits the reporting of Private Address Space for the subnet and any associated AWS information'
     )]
     [Switch]
-    $NoPrivateAddressSpace
+    $NoPrivateAddressSpace,
+
+    [Parameter(
+      Mandatory = $false,
+      HelpMessage = 'Cloud provider used to calculate an assignable IPv4 range'
+    )]
+    [ValidateSet('AWS', 'Azure', 'GCP', 'OCI')]
+    [String]
+    $CloudProvider,
+
+    [Parameter(
+      Mandatory = $false,
+      HelpMessage = 'Google Cloud subnet range type for cloud allocation calculations'
+    )]
+    [ValidateSet('Primary', 'Secondary')]
+    [String]
+    $GoogleCloudRangeType = 'Primary'
   )
 
   begin {}
@@ -230,6 +279,9 @@ function Get-SubnetInformation {
   process {
     Write-Verbose -Message "IPv4Address: $IPv4Address"
     Write-Verbose -Message "Parameter Set: $($PSCmdlet.ParameterSetName)"
+    if($GoogleCloudRangeType -eq 'Secondary' -and $CloudProvider -ne 'GCP') {
+      throw '-GoogleCloudRangeType can only be used with -CloudProvider GCP.'
+    }
     if($PSCmdlet.ParameterSetName -eq 'CIDR') {
       $IPv4Address = $CIDR.Split('/')[0]
       $Prefix = $CIDR.Split('/')[1]
@@ -256,6 +308,10 @@ function Get-SubnetInformation {
       $StartingAddress = ConvertTo-Int64 -IPv4Address $SubnetAddressObject.IPAddressToString
       $EndingAddress = ConvertTo-Int64 -IPv4Address $BroadcastAddressObject.IPAddressToString
       $TotalAddresses = $EndingAddress - $StartingAddress + 1
+      $WildcardAddressObject = New-Object System.Net.IPAddress(
+        [System.Net.IPAddress]::Parse('255.255.255.255').Address -bxor $SubnetMaskObject.Address
+      )
+      $AddressClassification = Get-IPv4AddressClassification -IPv4Address $IPv4Address
       if($Prefix -ge 31) {
         # RFC 3021 point-to-point /31s use both addresses; /32 is one host.
         $FirstAddress = $SubnetAddressObject.IPAddressToString
@@ -293,18 +349,46 @@ function Get-SubnetInformation {
         $AWSFirstIPv4Address = $null
         $AWSTotalHosts = $null
       }
+      $CloudAllocation = if($CloudProvider) {
+        Get-CloudSubnetAllocation `
+          -CloudProvider $CloudProvider `
+          -Prefix $Prefix `
+          -StartingAddress $StartingAddress `
+          -EndingAddress $EndingAddress `
+          -GoogleCloudRangeType $GoogleCloudRangeType
+      } else {
+        $null
+      }
       [PsCustomObject] @{
+        'Address'             = $IPv4AddressObject.IPAddressToString
+        'AddressBinary'       = ConvertTo-IPv4Binary -IPv4Address $IPv4AddressObject.IPAddressToString
+        'AddressClass'        = $AddressClassification.AddressClass
+        'AddressScope'        = $AddressClassification.AddressScope
         'SubnetId'            = $SubnetAddressObject.IPAddressToString
         'BroadcastAddress'    = $BroadcastAddressObject.IPAddressToString
+        'Broadcast'           = $BroadcastAddressObject.IPAddressToString
+        'BroadcastBinary'     = ConvertTo-IPv4Binary -IPv4Address $BroadcastAddressObject.IPAddressToString
         'SubnetMask'          = $SubnetMaskObject.IPAddressToString
+        'Netmask'             = $SubnetMaskObject.IPAddressToString
+        'NetmaskBinary'       = ConvertTo-IPv4Binary -IPv4Address $SubnetMaskObject.IPAddressToString
+        'Wildcard'            = $WildcardAddressObject.IPAddressToString
+        'WildcardBinary'      = ConvertTo-IPv4Binary -IPv4Address $WildcardAddressObject.IPAddressToString
         'Prefix'              = $Prefix
         'Subnet'              = "$($SubnetAddressObject.IPAddressToString)/$Prefix"
+        'Network'             = "$($SubnetAddressObject.IPAddressToString)/$Prefix"
+        'NetworkBinary'       = ConvertTo-IPv4Binary -IPv4Address $SubnetAddressObject.IPAddressToString
         'FirstIPv4Address'    = $FirstAddress
+        'HostMin'             = $FirstAddress
+        'HostMinBinary'       = ConvertTo-IPv4Binary -IPv4Address $FirstAddress
         'LastIPv4Address'     = $LastAddress
+        'HostMax'             = $LastAddress
+        'HostMaxBinary'       = ConvertTo-IPv4Binary -IPv4Address $LastAddress
         'TotalAddresses'      = $TotalAddresses
         'TotalHosts'          = $Hosts
+        'HostsPerNetwork'     = $Hosts
         'AWSFirstIPv4Address' = $AWSFirstIPv4Address
         'AWSTotalHosts'       = $AWSTotalHosts
+        'CloudAllocation'     = $CloudAllocation
         'PrivateAddressSpace' = $PrivateAddressSpace
       }
     } else {

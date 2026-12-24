@@ -404,13 +404,11 @@
       <command:verb>Get</command:verb>
       <command:noun>SubnetInformation</command:noun>
       <maml:description>
-        <maml:para>Returns the information regarding a subnet that an IPv4 Address exists</maml:para>
+        <maml:para>Returns detailed IPv4 subnet values and optional cloud-provider allocation estimates.</maml:para>
       </maml:description>
     </command:details>
     <maml:description>
-      <maml:para>Returns the information regarding a subnet that an IPv4 Address exists and returns information regarding Subnet ID, Broadcast Address, Subnet Mask, Network Prefix, First IP Address, Last IP Address, Total Hosts, and AWS related information.</maml:para>
-      <maml:para>Prefixes /0 through /32 are supported. Both addresses of a /31 are treated as usable for point-to-point links; a /32 has one usable address.</maml:para>
-      <maml:para>PrivateAddressSpace is true when the entire subnet is contained in one of the address ranges recognized by Test-PrivateIPv4Address.</maml:para>
+      <maml:para>Returns IPv4 subnet values, including binary forms for the address, netmask, wildcard mask, network, host range, and broadcast address. The result also includes the legacy properties and optional cloud-provider allocation information. Prefixes /0 through /32 are supported. Both addresses of a /31 are treated as usable for point-to-point links; a /32 has one usable address. PrivateAddressSpace is true when the entire subnet is contained in one of the address ranges recognized by Test-PrivateIPv4Address.</maml:para>
     </maml:description>
     <command:syntax>
       <command:syntaxItem>
@@ -428,10 +426,51 @@
           <dev:defaultValue>None</dev:defaultValue>
         </command:parameter>
         <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>CloudProvider</maml:name>
+          <maml:description>
+            <maml:para>Calculates an assignable IPv4 range for AWS, Azure, Google Cloud (GCP), or Oracle Cloud Infrastructure (OCI). AWS accepts private or publicly routable VPC ranges.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">System.String</command:parameterValue>
+          <dev:type>
+            <maml:name>System.String</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>GoogleCloudRangeType</maml:name>
+          <maml:description>
+            <maml:para>Selects whether the Google Cloud allocation uses a primary subnet range or a secondary range.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">System.String</command:parameterValue>
+          <dev:type>
+            <maml:name>System.String</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>Primary</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
           <maml:name>NoPrivateAddressSpace</maml:name>
-          <maml:description><maml:para>Omit private address space and associated AWS information.</maml:para></maml:description>
-          <dev:type><maml:name>System.Management.Automation.SwitchParameter</maml:name><maml:uri /></dev:type>
+          <maml:description>
+            <maml:para>This switch omits the reporting of Private Address Space for the subnet and the legacy AWS allocation fields. CloudProvider calculations remain available.</maml:para>
+          </maml:description>
+          <dev:type>
+            <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+            <maml:uri />
+          </dev:type>
           <dev:defaultValue>False</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="proga">
+          <maml:name>ProgressAction</maml:name>
+          <maml:description>
+            <maml:para>{{ Fill ProgressAction Description }}</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">System.Management.Automation.ActionPreference</command:parameterValue>
+          <dev:type>
+            <maml:name>System.Management.Automation.ActionPreference</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
         </command:parameter>
       </command:syntaxItem>
       <command:syntaxItem>
@@ -461,15 +500,51 @@
           <dev:defaultValue>24</dev:defaultValue>
         </command:parameter>
         <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>CloudProvider</maml:name>
+          <maml:description>
+            <maml:para>Calculates an assignable IPv4 range for AWS, Azure, Google Cloud (GCP), or Oracle Cloud Infrastructure (OCI). AWS accepts private or publicly routable VPC ranges.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">System.String</command:parameterValue>
+          <dev:type>
+            <maml:name>System.String</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>GoogleCloudRangeType</maml:name>
+          <maml:description>
+            <maml:para>Selects whether the Google Cloud allocation uses a primary subnet range or a secondary range.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">System.String</command:parameterValue>
+          <dev:type>
+            <maml:name>System.String</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>Primary</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
           <maml:name>NoPrivateAddressSpace</maml:name>
           <maml:description>
-            <maml:para>This switch omits the reporting of Private Address Space for the subnet and any associated AWS information</maml:para>
+            <maml:para>This switch omits the reporting of Private Address Space for the subnet and the legacy AWS allocation fields. CloudProvider calculations remain available.</maml:para>
           </maml:description>
           <dev:type>
             <maml:name>System.Management.Automation.SwitchParameter</maml:name>
             <maml:uri />
           </dev:type>
           <dev:defaultValue>False</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="proga">
+          <maml:name>ProgressAction</maml:name>
+          <maml:description>
+            <maml:para>{{ Fill ProgressAction Description }}</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">System.Management.Automation.ActionPreference</command:parameterValue>
+          <dev:type>
+            <maml:name>System.Management.Automation.ActionPreference</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
         </command:parameter>
       </command:syntaxItem>
       <command:syntaxItem>
@@ -486,6 +561,53 @@
           </dev:type>
           <dev:defaultValue>None</dev:defaultValue>
         </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>CloudProvider</maml:name>
+          <maml:description>
+            <maml:para>Calculates an assignable IPv4 range for AWS, Azure, Google Cloud (GCP), or Oracle Cloud Infrastructure (OCI). AWS accepts private or publicly routable VPC ranges.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">System.String</command:parameterValue>
+          <dev:type>
+            <maml:name>System.String</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>GoogleCloudRangeType</maml:name>
+          <maml:description>
+            <maml:para>Selects whether the Google Cloud allocation uses a primary subnet range or a secondary range.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">System.String</command:parameterValue>
+          <dev:type>
+            <maml:name>System.String</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>Primary</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>NoPrivateAddressSpace</maml:name>
+          <maml:description>
+            <maml:para>This switch omits the reporting of Private Address Space for the subnet and the legacy AWS allocation fields. CloudProvider calculations remain available.</maml:para>
+          </maml:description>
+          <dev:type>
+            <maml:name>System.Management.Automation.SwitchParameter</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>False</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="proga">
+          <maml:name>ProgressAction</maml:name>
+          <maml:description>
+            <maml:para>{{ Fill ProgressAction Description }}</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">System.Management.Automation.ActionPreference</command:parameterValue>
+          <dev:type>
+            <maml:name>System.Management.Automation.ActionPreference</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
         <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="Mask">
           <maml:name>SubnetMask</maml:name>
           <maml:description>
@@ -497,12 +619,6 @@
             <maml:uri />
           </dev:type>
           <dev:defaultValue>None</dev:defaultValue>
-        </command:parameter>
-        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
-          <maml:name>NoPrivateAddressSpace</maml:name>
-          <maml:description><maml:para>Omit private address space and associated AWS information.</maml:para></maml:description>
-          <dev:type><maml:name>System.Management.Automation.SwitchParameter</maml:name><maml:uri /></dev:type>
-          <dev:defaultValue>False</dev:defaultValue>
         </command:parameter>
       </command:syntaxItem>
     </command:syntax>
@@ -519,6 +635,30 @@
         </dev:type>
         <dev:defaultValue>None</dev:defaultValue>
       </command:parameter>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>CloudProvider</maml:name>
+        <maml:description>
+          <maml:para>Calculates an assignable IPv4 range for AWS, Azure, Google Cloud (GCP), or Oracle Cloud Infrastructure (OCI). AWS accepts private or publicly routable VPC ranges.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">System.String</command:parameterValue>
+        <dev:type>
+          <maml:name>System.String</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>GoogleCloudRangeType</maml:name>
+        <maml:description>
+          <maml:para>Selects whether the Google Cloud allocation uses a primary subnet range or a secondary range.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">System.String</command:parameterValue>
+        <dev:type>
+          <maml:name>System.String</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>Primary</dev:defaultValue>
+      </command:parameter>
       <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByValue)" position="1" aliases="none">
         <maml:name>IPv4Address</maml:name>
         <maml:description>
@@ -534,7 +674,7 @@
       <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
         <maml:name>NoPrivateAddressSpace</maml:name>
         <maml:description>
-          <maml:para>This switch omits the reporting of Private Address Space for the subnet and any associated AWS information</maml:para>
+          <maml:para>This switch omits the reporting of Private Address Space for the subnet and the legacy AWS allocation fields. CloudProvider calculations remain available.</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="false">System.Management.Automation.SwitchParameter</command:parameterValue>
         <dev:type>
@@ -554,6 +694,18 @@
           <maml:uri />
         </dev:type>
         <dev:defaultValue>24</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="proga">
+        <maml:name>ProgressAction</maml:name>
+        <maml:description>
+          <maml:para>{{ Fill ProgressAction Description }}</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">System.Management.Automation.ActionPreference</command:parameterValue>
+        <dev:type>
+          <maml:name>System.Management.Automation.ActionPreference</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
       </command:parameter>
       <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="Mask">
         <maml:name>SubnetMask</maml:name>
@@ -581,112 +733,65 @@
     </command:returnValues>
     <maml:alertSet>
       <maml:alert>
-        <maml:para>This function will only return results for AWS if the subnet has a prefix greater or equal to 16 and less than or equal 28 and resides in the Private Address Space.</maml:para>
+        <maml:para>Cloud allocation estimates apply provider-specific reservations and supported prefix limits. AWS and Azure reserve five addresses, Google Cloud primary ranges reserve four, Google Cloud secondary ranges reserve none, and OCI reserves three. Provider service features can impose additional limits.</maml:para>
       </maml:alert>
     </maml:alertSet>
     <command:examples>
       <command:example>
         <maml:title>-------------------------- EXAMPLE 1 --------------------------</maml:title>
-        <dev:code>Get-SubnetInformation -IPv4Address 192.168.1.120 -SubnetMask 255.255.254.0
-
-SubnetId            : 192.168.0.0
-BroadcastAddress    : 192.168.1.255
-SubnetMask          : 255.255.254.0
-Prefix              : 23
-Subnet              : 192.168.0.0/23
-FirstIPv4Address    : 192.168.0.1
-LastIPv4Address     : 192.168.1.254
-TotalAddresses      : 512
-TotalHosts          : 510
-AWSFirstIPv4Address : 192.168.0.4
-AWSTotalHosts       : 507
-PrivateAddressSpace : True</dev:code>
+        <dev:code>Get-SubnetInformation -IPv4Address 192.168.0.1 -Prefix 24</dev:code>
         <dev:remarks>
-          <maml:para></maml:para>
+          <maml:para>Address             : 192.168.0.1 AddressBinary       : 11000000.10101000.00000000.00000001 Netmask             : 255.255.255.0 NetmaskBinary       : 11111111.11111111.11111111.00000000 Wildcard            : 0.0.0.255 WildcardBinary      : 00000000.00000000.00000000.11111111 Network             : 192.168.0.0/24 HostMin             : 192.168.0.1 HostMax             : 192.168.0.254 Broadcast           : 192.168.0.255 HostsPerNetwork     : 254 AddressClass        : Class C AddressScope        : Private Internet</maml:para>
         </dev:remarks>
       </command:example>
       <command:example>
         <maml:title>-------------------------- EXAMPLE 2 --------------------------</maml:title>
-        <dev:code>Get-SubnetInformation -IPv4Address 8.8.0.0 -Prefix 21
-
-SubnetId            : 8.8.0.0
-BroadcastAddress    : 8.8.7.255
-SubnetMask          : 255.255.248.0
-Prefix              : 21
-Subnet              : 8.8.0.0/21
-FirstIPv4Address    : 8.8.0.1
-LastIPv4Address     : 8.8.7.254
-TotalAddresses      : 2048
-TotalHosts          : 2046
-AWSFirstIPv4Address :
-AWSTotalHosts       :
-PrivateAddressSpace : False</dev:code>
+        <dev:code>Get-SubnetInformation -CIDR 10.12.0.0/21 -CloudProvider AWS</dev:code>
         <dev:remarks>
-          <maml:para></maml:para>
+          <maml:para>CloudAllocation : @{Provider=AWS; RangeType=; FirstIPv4Address=10.12.0.4; LastIPv4Address=10.12.7.254; AssignableAddresses=2043} AWSFirstIPv4Address : 10.12.0.4 AWSTotalHosts       : 2043</maml:para>
         </dev:remarks>
       </command:example>
       <command:example>
         <maml:title>-------------------------- EXAMPLE 3 --------------------------</maml:title>
-        <dev:code>Get-SubnetInformation -IPv4Address 10.0.0.0 -Prefix 12
-
-SubnetId            : 10.0.0.0
-BroadcastAddress    : 10.15.255.255
-SubnetMask          : 255.240.0.0
-Prefix              : 12
-Subnet              : 10.0.0.0/12
-FirstIPv4Address    : 10.0.0.1
-LastIPv4Address     : 10.15.255.254
-TotalAddresses      : 1048576
-TotalHosts          : 1048574
-AWSFirstIPv4Address :
-AWSTotalHosts       :
-PrivateAddressSpace : True</dev:code>
+        <dev:code>Get-SubnetInformation -IPv4Address 192.168.1.120 -SubnetMask 255.255.254.0</dev:code>
         <dev:remarks>
-          <maml:para></maml:para>
+          <maml:para>SubnetId            : 192.168.0.0 BroadcastAddress    : 192.168.1.255 SubnetMask          : 255.255.254.0 Prefix              : 23 Subnet              : 192.168.0.0/23 FirstIPv4Address    : 192.168.0.1 LastIPv4Address     : 192.168.1.254 TotalAddresses      : 512 TotalHosts          : 510 AWSFirstIPv4Address : 192.168.0.4 AWSTotalHosts       : 507 PrivateAddressSpace : True</maml:para>
         </dev:remarks>
       </command:example>
       <command:example>
         <maml:title>-------------------------- EXAMPLE 4 --------------------------</maml:title>
-        <dev:code>Get-SubnetInformation -IPv4Address 10.0.0.0 -Prefix 28 -NoPrivateAddressSpace
-
-SubnetId            : 10.0.0.0
-BroadcastAddress    : 10.0.0.15
-SubnetMask          : 255.255.255.240
-Prefix              : 28
-Subnet              : 10.0.0.0/28
-FirstIPv4Address    : 10.0.0.1
-LastIPv4Address     : 10.0.0.14
-TotalAddresses      : 16
-TotalHosts          : 14
-AWSFirstIPv4Address :
-AWSTotalHosts       :
-PrivateAddressSpace :</dev:code>
+        <dev:code>Get-SubnetInformation -IPv4Address 8.8.0.0 -Prefix 21</dev:code>
         <dev:remarks>
-          <maml:para></maml:para>
+          <maml:para>SubnetId            : 8.8.0.0 BroadcastAddress    : 8.8.7.255 SubnetMask          : 255.255.248.0 Prefix              : 21 Subnet              : 8.8.0.0/21 FirstIPv4Address    : 8.8.0.1 LastIPv4Address     : 8.8.7.254 TotalAddresses      : 2048 TotalHosts          : 2046 AWSFirstIPv4Address : AWSTotalHosts       : PrivateAddressSpace : False</maml:para>
         </dev:remarks>
       </command:example>
       <command:example>
         <maml:title>-------------------------- EXAMPLE 5 --------------------------</maml:title>
-        <dev:code>Get-SubnetInformation -CIDR 192.168.12.0/23
-
-SubnetId            : 192.168.12.0
-BroadcastAddress    : 192.168.13.255
-SubnetMask          : 255.255.254.0
-Prefix              : 23
-Subnet              : 192.168.12.0/23
-FirstIPv4Address    : 192.168.12.1
-LastIPv4Address     : 192.168.13.254
-TotalAddresses      : 512
-TotalHosts          : 510
-AWSFirstIPv4Address : 192.168.12.4
-AWSTotalHosts       : 507
-PrivateAddressSpace : True</dev:code>
+        <dev:code>Get-SubnetInformation -IPv4Address 10.0.0.0 -Prefix 12</dev:code>
         <dev:remarks>
-          <maml:para></maml:para>
+          <maml:para>SubnetId            : 10.0.0.0 BroadcastAddress    : 10.15.255.255 SubnetMask          : 255.240.0.0 Prefix              : 12 Subnet              : 10.0.0.0/12 FirstIPv4Address    : 10.0.0.1 LastIPv4Address     : 10.15.255.254 TotalAddresses      : 1048576 TotalHosts          : 1048574 AWSFirstIPv4Address : AWSTotalHosts       : PrivateAddressSpace : True</maml:para>
+        </dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>-------------------------- EXAMPLE 6 --------------------------</maml:title>
+        <dev:code>Get-SubnetInformation -IPv4Address 10.0.0.0 -Prefix 28 -NoPrivateAddressSpace</dev:code>
+        <dev:remarks>
+          <maml:para>SubnetId            : 10.0.0.0 BroadcastAddress    : 10.0.0.15 SubnetMask          : 255.255.255.240 Prefix              : 28 Subnet              : 10.0.0.0/28 FirstIPv4Address    : 10.0.0.1 LastIPv4Address     : 10.0.0.14 TotalAddresses      : 16 TotalHosts          : 14 AWSFirstIPv4Address : AWSTotalHosts       : PrivateAddressSpace :</maml:para>
+        </dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>-------------------------- EXAMPLE 7 --------------------------</maml:title>
+        <dev:code>Get-SubnetInformation -CIDR 192.168.12.0/23</dev:code>
+        <dev:remarks>
+          <maml:para>SubnetId            : 192.168.12.0 BroadcastAddress    : 192.168.13.255 SubnetMask          : 255.255.254.0 Prefix              : 23 Subnet              : 192.168.12.0/23 FirstIPv4Address    : 192.168.12.1 LastIPv4Address     : 192.168.13.254 TotalAddresses      : 512 TotalHosts          : 510 AWSFirstIPv4Address : 192.168.12.4 AWSTotalHosts       : 507 PrivateAddressSpace : True</maml:para>
         </dev:remarks>
       </command:example>
     </command:examples>
     <command:relatedLinks>
+      <maml:navigationLink>
+        <maml:linkText>Online Version:</maml:linkText>
+        <maml:uri>https://github.com/roberttoups/IPv4Toolbox</maml:uri>
+      </maml:navigationLink>
       <maml:navigationLink>
         <maml:linkText>http://www.github.com/roberttoups/IPv4Toolbox</maml:linkText>
         <maml:uri>http://www.github.com/roberttoups/IPv4Toolbox</maml:uri>

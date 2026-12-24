@@ -1,43 +1,78 @@
 ---
 external help file: IPv4Toolbox-help.xml
 Module Name: IPv4Toolbox
-online version: http://www.github.com/roberttoups/IPv4Toolbox
+online version: https://github.com/roberttoups/IPv4Toolbox
 schema: 2.0.0
 ---
 
 # Get-SubnetInformation
 
 ## SYNOPSIS
-Returns the information regarding a subnet that an IPv4 Address exists
+Returns detailed IPv4 subnet values and optional cloud-provider allocation estimates.
 
 ## SYNTAX
 
 ### Prefix (Default)
 ```
-Get-SubnetInformation [-IPv4Address] <String> [[-Prefix] <Int32>] [-NoPrivateAddressSpace] [<CommonParameters>]
+Get-SubnetInformation [-IPv4Address] <String> [[-Prefix] <Int32>] [-NoPrivateAddressSpace]
+ [-CloudProvider <String>] [-GoogleCloudRangeType <String>] [-ProgressAction <ActionPreference>]
+ [<CommonParameters>]
 ```
 
 ### SubnetMask
 ```
-Get-SubnetInformation [-IPv4Address] <String> -SubnetMask <String> [-NoPrivateAddressSpace] [<CommonParameters>]
+Get-SubnetInformation [-IPv4Address] <String> -SubnetMask <String> [-NoPrivateAddressSpace]
+ [-CloudProvider <String>] [-GoogleCloudRangeType <String>] [-ProgressAction <ActionPreference>]
+ [<CommonParameters>]
 ```
 
 ### CIDR
 ```
-Get-SubnetInformation -CIDR <String> [-NoPrivateAddressSpace] [<CommonParameters>]
+Get-SubnetInformation -CIDR <String> [-NoPrivateAddressSpace] [-CloudProvider <String>]
+ [-GoogleCloudRangeType <String>] [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
-Returns the information regarding a subnet that an IPv4 Address exists and returns information regarding Subnet ID, Broadcast Address, Subnet Mask, Network Prefix, First IP Address, Last IP Address, Total Hosts, and AWS related information.
-Prefixes /0 through /32 are supported. Both addresses of a /31 are treated as usable for point-to-point links; a /32 has one usable address.
+Returns IPv4 subnet values, including binary forms for the address, netmask, wildcard mask, network, host range, and broadcast address.
+The result also includes the legacy properties and optional cloud-provider allocation information.
+Prefixes /0 through /32 are supported.
+Both addresses of a /31 are treated as usable for point-to-point links; a /32 has one usable address.
 PrivateAddressSpace is true when the entire subnet is contained in one of the address ranges recognized by Test-PrivateIPv4Address.
 
 ## EXAMPLES
 
-### -------------------------- EXAMPLE 1 --------------------------
+### EXAMPLE 1
+```
+Get-SubnetInformation -IPv4Address 192.168.0.1 -Prefix 24
+```
 
-```powershell
+Address             : 192.168.0.1
+AddressBinary       : 11000000.10101000.00000000.00000001
+Netmask             : 255.255.255.0
+NetmaskBinary       : 11111111.11111111.11111111.00000000
+Wildcard            : 0.0.0.255
+WildcardBinary      : 00000000.00000000.00000000.11111111
+Network             : 192.168.0.0/24
+HostMin             : 192.168.0.1
+HostMax             : 192.168.0.254
+Broadcast           : 192.168.0.255
+HostsPerNetwork     : 254
+AddressClass        : Class C
+AddressScope        : Private Internet
+
+### EXAMPLE 2
+```
+Get-SubnetInformation -CIDR 10.12.0.0/21 -CloudProvider AWS
+```
+
+CloudAllocation : @{Provider=AWS; RangeType=; FirstIPv4Address=10.12.0.4; LastIPv4Address=10.12.7.254; AssignableAddresses=2043}
+AWSFirstIPv4Address : 10.12.0.4
+AWSTotalHosts       : 2043
+
+### EXAMPLE 3
+```
 Get-SubnetInformation -IPv4Address 192.168.1.120 -SubnetMask 255.255.254.0
+```
 
 SubnetId            : 192.168.0.0
 BroadcastAddress    : 192.168.1.255
@@ -51,12 +86,11 @@ TotalHosts          : 510
 AWSFirstIPv4Address : 192.168.0.4
 AWSTotalHosts       : 507
 PrivateAddressSpace : True
+
+### EXAMPLE 4
 ```
-
-### -------------------------- EXAMPLE 2 --------------------------
-
-```powershell
 Get-SubnetInformation -IPv4Address 8.8.0.0 -Prefix 21
+```
 
 SubnetId            : 8.8.0.0
 BroadcastAddress    : 8.8.7.255
@@ -70,12 +104,11 @@ TotalHosts          : 2046
 AWSFirstIPv4Address :
 AWSTotalHosts       :
 PrivateAddressSpace : False
+
+### EXAMPLE 5
 ```
-
-### -------------------------- EXAMPLE 3 --------------------------
-
-```powershell
 Get-SubnetInformation -IPv4Address 10.0.0.0 -Prefix 12
+```
 
 SubnetId            : 10.0.0.0
 BroadcastAddress    : 10.15.255.255
@@ -89,12 +122,11 @@ TotalHosts          : 1048574
 AWSFirstIPv4Address :
 AWSTotalHosts       :
 PrivateAddressSpace : True
+
+### EXAMPLE 6
 ```
-
-### -------------------------- EXAMPLE 4 --------------------------
-
-```powershell
 Get-SubnetInformation -IPv4Address 10.0.0.0 -Prefix 28 -NoPrivateAddressSpace
+```
 
 SubnetId            : 10.0.0.0
 BroadcastAddress    : 10.0.0.15
@@ -108,12 +140,11 @@ TotalHosts          : 14
 AWSFirstIPv4Address :
 AWSTotalHosts       :
 PrivateAddressSpace :
+
+### EXAMPLE 7
 ```
-
-### -------------------------- EXAMPLE 5 --------------------------
-
-```powershell
 Get-SubnetInformation -CIDR 192.168.12.0/23
+```
 
 SubnetId            : 192.168.12.0
 BroadcastAddress    : 192.168.13.255
@@ -127,7 +158,6 @@ TotalHosts          : 510
 AWSFirstIPv4Address : 192.168.12.4
 AWSTotalHosts       : 507
 PrivateAddressSpace : True
-```
 
 ## PARAMETERS
 
@@ -142,6 +172,37 @@ Aliases:
 Required: True
 Position: Named
 Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -CloudProvider
+Calculates an assignable IPv4 range for AWS, Azure, Google Cloud (GCP), or Oracle Cloud Infrastructure (OCI).
+AWS accepts private or publicly routable VPC ranges.
+
+```yaml
+Type: System.String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -GoogleCloudRangeType
+Selects whether the Google Cloud allocation uses a primary subnet range or a secondary range.
+
+```yaml
+Type: System.String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: Primary
 Accept pipeline input: False
 Accept wildcard characters: False
 ```
@@ -174,7 +235,8 @@ Accept wildcard characters: False
 ```
 
 ### -NoPrivateAddressSpace
-This switch omits the reporting of Private Address Space for the subnet and any associated AWS information
+This switch omits the reporting of Private Address Space for the subnet and the legacy AWS allocation fields.
+CloudProvider calculations remain available.
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -203,6 +265,21 @@ Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
+### -ProgressAction
+{{ Fill ProgressAction Description }}
+
+```yaml
+Type: System.Management.Automation.ActionPreference
+Parameter Sets: (All)
+Aliases: proga
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
 ### -SubnetMask
 The subnet mask of the network
 
@@ -227,8 +304,9 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ### System.Management.Automation.PSObject
 ## NOTES
-This function will only return results for AWS if the subnet has a prefix greater or equal to 16 and less than or
-equal 28 and resides in the Private Address Space.
+Cloud allocation estimates apply provider-specific reservations and supported prefix limits.
+AWS and Azure reserve five addresses, Google Cloud primary ranges reserve four, Google Cloud secondary ranges reserve none, and OCI reserves three.
+Provider service features can impose additional limits.
 
 ## RELATED LINKS
 
