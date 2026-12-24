@@ -408,6 +408,7 @@
     </command:details>
     <maml:description>
       <maml:para>Returns the information regarding a subnet that an IPv4 Address exists and returns information regarding Subnet ID, Broadcast Address, Subnet Mask, Network Prefix, First IP Address, Last IP Address, Total Hosts, and AWS related information.</maml:para>
+      <maml:para>PrivateAddressSpace is true when the entire subnet is contained in one of the address ranges recognized by Test-PrivateIPv4Address.</maml:para>
     </maml:description>
     <command:syntax>
       <command:syntaxItem>
