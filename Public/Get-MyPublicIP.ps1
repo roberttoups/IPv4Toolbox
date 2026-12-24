@@ -62,9 +62,13 @@ function Get-MyPublicIP {
       ErrorAction = 'Stop'
     }
     try {
-      ((Invoke-WebRequest @ArgumentCollection).Content).Trim()
+      $Result = ((Invoke-WebRequest @ArgumentCollection).Content).Trim()
+      if(-not (Test-IPv4Address -IPv4Address $Result)) {
+        throw 'The service did not return a valid IPv4 address.'
+      }
+      $Result
     } catch {
-      $SpecificReason = "Unable to reach $Uri with current network connection."
+      $SpecificReason = "Unable to obtain a valid IPv4 address from $Uri."
       $ErrorMessage = $PSItem.Exception.Message
       Write-Verbose -Message "($ErrorMessage): $SpecificReason Exiting."
       $null

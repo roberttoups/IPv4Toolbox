@@ -210,7 +210,6 @@ function Get-SubnetInformation {
     # This switch omits the reporting of Private Address Space for the subnet and any associated AWS information
     [Parameter(
       Mandatory = $false,
-      ParameterSetName = 'Prefix',
       HelpMessage = 'This switch omits the reporting of Private Address Space for the subnet and any associated AWS information'
     )]
     [Switch]
