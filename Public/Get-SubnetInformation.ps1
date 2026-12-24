@@ -6,6 +6,7 @@
 .DESCRIPTION
 
   Returns the information regarding a subnet that an IPv4 Address exists and returns information regarding Subnet ID, Broadcast Address, Subnet Mask, Network Prefix, First IP Address, Last IP Address, Total Hosts, and AWS related information.
+  Prefixes /8 through /32 are supported. Both addresses of a /31 are treated as usable for point-to-point links; a /32 has one usable address.
 
 .PARAMETER IPv4Address
 
@@ -153,7 +154,7 @@ function Get-SubnetInformation {
       ParameterSetName = 'Prefix',
       HelpMessage = 'The network prefix'
     )]
-    [ValidateRange(8 , 30)]
+    [ValidateRange(8 , 32)]
     [Int32]
     $Prefix = 24,
 
@@ -201,7 +202,7 @@ function Get-SubnetInformation {
       HelpMessage = 'The CIDR address'
     )]
     [ValidatePattern(
-      '^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])/([8-9]|[1-2][0-9]|3[0])$'
+      '^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])/([8-9]|[1-2][0-9]|3[0-2])$'
     )]
     [String]
     $CIDR,
@@ -246,9 +247,17 @@ function Get-SubnetInformation {
 
       $StartingAddress = ConvertTo-Int64 -IPv4Address $SubnetAddressObject.IPAddressToString
       $EndingAddress = ConvertTo-Int64 -IPv4Address $BroadcastAddressObject.IPAddressToString
-      $LastAddress = ConvertTo-IPv4 -Integer ($EndingAddress - 1)
-      $FirstAddress = ConvertTo-IPv4 -Integer ($StartingAddress + 1)
-      $Hosts = ((ConvertTo-DecimalIP -IPAddressObject $BroadcastAddressObject) - (ConvertTo-DecimalIP -IPAddressObject $SubnetAddressObject) - 1)
+      $TotalAddresses = $EndingAddress - $StartingAddress + 1
+      if($Prefix -ge 31) {
+        # RFC 3021 point-to-point /31s use both addresses; /32 is one host.
+        $FirstAddress = $SubnetAddressObject.IPAddressToString
+        $LastAddress = $BroadcastAddressObject.IPAddressToString
+        $Hosts = $TotalAddresses
+      } else {
+        $LastAddress = ConvertTo-IPv4 -Integer ($EndingAddress - 1)
+        $FirstAddress = ConvertTo-IPv4 -Integer ($StartingAddress + 1)
+        $Hosts = $TotalAddresses - 2
+      }
       $PrivateAddressSpace = if($NoPrivateAddressSpace) {
         Write-Verbose -Message 'Private Address Space: False'
         $null
@@ -273,7 +282,7 @@ function Get-SubnetInformation {
         'Subnet'              = "$($SubnetAddressObject.IPAddressToString)/$Prefix"
         'FirstIPv4Address'    = $FirstAddress
         'LastIPv4Address'     = $LastAddress
-        'TotalAddresses'      = ($Hosts + 2)
+        'TotalAddresses'      = $TotalAddresses
         'TotalHosts'          = $Hosts
         'AWSFirstIPv4Address' = $AWSFirstIPv4Address
         'AWSTotalHosts'       = $AWSTotalHosts
