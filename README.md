@@ -80,6 +80,15 @@ $env:PSModulePath.Split(';')[1]
 
 ## What's New
 
+### 0.8.0
+
+- **Behavior changes:** Subnet membership includes network and broadcast addresses. Subnet privacy classification requires the entire range to fit within a recognized address range.
+- **Behavior changes:** Invalid sorting input is rejected. Sorting, subnet enumeration, and splitting default to a 65,536-result limit; use their documented maximum parameters to opt into larger results.
+- Geolocation uses the HTTPS ipwho.is service. Provider data and rate limits differ from the previous service.
+- Subnet calculations, membership, enumeration, and splitting support /0 through /32, including point-to-point /31 and host /32 semantics. Reverse-zone generation remains limited to /8 through /30.
+- Reverse DNS input is validated and accepts case-insensitive suffixes and a trailing root dot. Public-IP results are validated, and text extraction supports whitespace delimiters.
+- Release packages include documentation and graphics and are checked with an isolated import before publication.
+
 ### 0.7.0
 
 - **BREAKING CHANGE:** The alias `-IPAddress` for `-IPv4Address` has been removed. It was inconsistently used in the module and interrupted autocomplete functionality. It was used on the following functions:
