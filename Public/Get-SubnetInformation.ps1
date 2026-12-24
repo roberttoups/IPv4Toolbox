@@ -6,6 +6,7 @@
 .DESCRIPTION
 
   Returns the information regarding a subnet that an IPv4 Address exists and returns information regarding Subnet ID, Broadcast Address, Subnet Mask, Network Prefix, First IP Address, Last IP Address, Total Hosts, and AWS related information.
+  PrivateAddressSpace is true when the entire subnet is contained in one of the address ranges recognized by Test-PrivateIPv4Address.
   Prefixes /8 through /32 are supported. Both addresses of a /31 are treated as usable for point-to-point links; a /32 has one usable address.
 
 .PARAMETER IPv4Address
@@ -261,8 +262,19 @@ function Get-SubnetInformation {
         Write-Verbose -Message 'Private Address Space: False'
         $null
       } else {
-        Write-Verbose -Message 'Private Address Space: True'
-        Test-PrivateIPv4Address -IPv4Address $FirstAddress
+        # The whole subnet must fit in one classified range. Testing only its
+        # first host misclassifies supernets that also contain public space.
+        $Contained = $false
+        foreach($Range in (Get-PrivateIPv4Range)) {
+          $RangeStart = ConvertTo-Int64 -IPv4Address $Range.FirstIPv4Address
+          $RangeEnd = ConvertTo-Int64 -IPv4Address $Range.LastIPv4Address
+          if($StartingAddress -ge $RangeStart -and $EndingAddress -le $RangeEnd) {
+            $Contained = $true
+            break
+          }
+        }
+        Write-Verbose -Message "Private Address Space: $Contained"
+        $Contained
       }
       if($PrivateAddressSpace -and ($Prefix -ge 16 -and $Prefix -le 28)) {
         Write-Verbose -Message 'AWS Subnet: True'
