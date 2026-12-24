@@ -29,6 +29,7 @@ Get-SubnetInformation -CIDR <String> [-NoPrivateAddressSpace] [<CommonParameters
 
 ## DESCRIPTION
 Returns the information regarding a subnet that an IPv4 Address exists and returns information regarding Subnet ID, Broadcast Address, Subnet Mask, Network Prefix, First IP Address, Last IP Address, Total Hosts, and AWS related information.
+PrivateAddressSpace is true when the entire subnet is contained in one of the address ranges recognized by Test-PrivateIPv4Address.
 Prefixes /8 through /32 are supported. Both addresses of a /31 are treated as usable for point-to-point links; a /32 has one usable address.
 
 ## EXAMPLES
