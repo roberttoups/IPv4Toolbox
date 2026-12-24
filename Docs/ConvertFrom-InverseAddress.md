@@ -18,6 +18,7 @@ ConvertFrom-InverseAddress [-InverseAddress] <String> [<CommonParameters>]
 
 ## DESCRIPTION
 Converts an Inverse Address to either an IPv4 Address or Subnet in CIDR address format.
+The DNS suffix is case-insensitive, and a trailing dot is accepted.
 
 ## EXAMPLES
 
