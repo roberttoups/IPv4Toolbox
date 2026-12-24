@@ -81,6 +81,11 @@ $env:PSModulePath.Split(';')[1]
 
 ## What's New
 
+### 0.10.0
+
+- Added host-count-to-prefix sizing, CIDR overlap and containment comparison, exact route summarization, and VLSM subnet allocation.
+- Added AWS BYOIP subnet allocation calculations that include both endpoint addresses.
+
 ### 0.9.0
 
 - Added address, netmask, wildcard, network, host range, broadcast, binary values, host counts, address class, and scope to `Get-SubnetInformation` while preserving existing properties.
