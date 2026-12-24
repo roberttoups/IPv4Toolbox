@@ -8,6 +8,9 @@ Module to simplify the manipulation, discovery, and testing of IPv4 Addresses.
 
 ## How to deploy from the PowerShell Gallery
 
+CI tests PowerShell 7 on Windows, Linux, and macOS. The manifest's older minimum
+version is retained for compatibility, but PowerShell 3–5.1 are not covered by CI.
+
 ### [PowerShell Gallery Package Information](https://www.powershellgallery.com/packages/IPv4Toolbox)
 
 ### Install
@@ -21,6 +24,15 @@ Install-Module -Name 'IPv4Toolbox' -Scope 'CurrentUser'
 ```powershell
 Update-Module -Name 'IPv4Toolbox' -Scope 'CurrentUser'
 ```
+
+## Publishing a release
+
+Create a signed annotated `vX.Y.Z` tag on a commit in `master` whose module
+manifest has version `X.Y.Z`, and publish the corresponding GitHub release.
+Then run the **Publish release to PowerShell Gallery** workflow with that tag.
+The workflow verifies the tag signature, release, ancestry and version, runs
+the tests, stages the package including documentation, and uses the repository's
+`PSGALLERY` secret. It refuses to publish an existing package version.
 
 ## PowerShell Desired State Configuration Deployment
 
