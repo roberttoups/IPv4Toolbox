@@ -6,6 +6,11 @@ on:
         description: Signed, published release tag (for example v0.7.1)
         required: true
         type: string
+      dry_run:
+        description: Validate and stage without publishing
+        required: true
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -14,7 +19,7 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: ${{ inputs.tag }}
           fetch-depth: 0
@@ -55,6 +60,7 @@ jobs:
           Invoke-Pester ./Tests -Output Detailed -CI
           & ./scripts/New-ReleasePackage.ps1 -Destination (Join-Path $env:RUNNER_TEMP 'IPv4Toolbox')
       - name: Publish to PowerShell Gallery
+        if: ${{ inputs.dry_run == false }}
         shell: pwsh
         env:
           PSGALLERY_KEY: ${{ secrets.PSGALLERY }}
