@@ -11,19 +11,29 @@ on:
 jobs:
   linkChecker:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@v6
 
       - name: Link Checker
+        id: lychee
         uses: lycheeverse/lychee-action@v2.0.2
         with:
           args: --verbose --no-progress **/*.md **/*.html
+          fail: false
         env:
           GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
 
       - name: Create Issue From File
+        if: steps.lychee.outputs.exit_code != 0
         uses: peter-evans/create-issue-from-file@v4
         with:
           title: Link Checker Report
           content-filepath: ./lychee/out.md
           labels: report, automated issue
+
+      - name: Fail when broken links are found
+        if: steps.lychee.outputs.exit_code != 0
+        run: exit 1
