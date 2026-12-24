@@ -16,7 +16,7 @@ jobs:
         os: [windows-latest, ubuntu-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Install test dependencies
         shell: pwsh
         run: |
