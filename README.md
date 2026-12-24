@@ -117,7 +117,7 @@ Returns the information regarding a subnet that an IPv4 Address exists.
 
 ### [Invoke-IPv4GeoLookup](Docs/Invoke-IPv4GeoLookup.md)
 
-Returns GeoIP Information for an IPv4 Address from [ip-api](https://ip-api.com).
+Returns GeoIP information for an IPv4 address from [ipwho.is](https://ipwhois.io/documentation) over HTTPS.
 
 ![Invoke-IPv4GeoLookup](Examples/Graphics/Invoke-IPv4GeoLookup.gif)
 
