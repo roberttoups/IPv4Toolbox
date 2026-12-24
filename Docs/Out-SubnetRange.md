@@ -14,22 +14,23 @@ Outputs a list of IPv4 Addresses from a CIDR address range.
 
 ### Prefix (Default)
 ```
-Out-SubnetRange [-Subnet] <String> [-Prefix <Int32>] [<CommonParameters>]
+Out-SubnetRange [-Subnet] <String> [-Prefix <Int32>] [-MaxAddresses <Int64>] [<CommonParameters>]
 ```
 
 ### SubnetMask
 ```
-Out-SubnetRange [-Subnet] <String> -SubnetMask <String> [<CommonParameters>]
+Out-SubnetRange [-Subnet] <String> -SubnetMask <String> [-MaxAddresses <Int64>] [<CommonParameters>]
 ```
 
 ### CIDR
 ```
-Out-SubnetRange -CIDR <String> [<CommonParameters>]
+Out-SubnetRange -CIDR <String> [-MaxAddresses <Int64>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 Outputs a list of IPv4 Addresses from a CIDR address range.
 Both addresses of a /31 and the single address of a /32 are included.
+The default limit is 65,536 usable addresses; increase `-MaxAddresses` explicitly to enumerate larger ranges.
 
 ## EXAMPLES
 
@@ -81,6 +82,17 @@ Out-SubnetRange -CIDR 192.168.1.0/29
 ```
 
 ## PARAMETERS
+
+### -MaxAddresses
+Maximum number of usable addresses to enumerate. Defaults to 65536.
+
+```yaml
+Type: System.Int64
+Parameter Sets: (All)
+Required: False
+Position: Named
+Default value: 65536
+```
 
 ### -CIDR
 The CIDR address
