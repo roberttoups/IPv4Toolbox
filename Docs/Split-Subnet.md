@@ -13,11 +13,12 @@ Breaks up a larger CIDR into small CIDRs.
 ## SYNTAX
 
 ```
-Split-Subnet [-Subnet] <String> [-Prefix] <Int32> [-TargetPrefix] <Int32> [<CommonParameters>]
+Split-Subnet [-Subnet] <String> [-Prefix] <Int32> [-TargetPrefix] <Int32> [-MaxSubnets <Int64>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 Breaks up a larger CIDR into small CIDRs.
+The default output limit is 65,536 subnets; increase `-MaxSubnets` explicitly to return more.
 
 ## EXAMPLES
 
@@ -50,6 +51,17 @@ AWSTotalHosts       : 123
 ```
 
 ## PARAMETERS
+
+### -MaxSubnets
+Maximum number of subnets to return. Defaults to 65536.
+
+```yaml
+Type: System.Int64
+Parameter Sets: (All)
+Required: False
+Position: Named
+Default value: 65536
+```
 
 ### -Prefix
 The network prefix of the source CIDR

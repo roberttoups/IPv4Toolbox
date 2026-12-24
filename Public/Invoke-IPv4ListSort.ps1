@@ -99,7 +99,7 @@ function Invoke-IPv4ListSort {
 
   process {
     $SingleIpRegEx = '^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$'
-    $SubnetRangeRegEx = '^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])/([8-9]|[1-2][0-9]|3[01])$'
+    $SubnetRangeRegEx = '^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])/([0-9]|[1-2][0-9]|3[01])$'
     [Int64]$AddressCount = 0
     $ValidatedIPv4AddressList = foreach($IPv4Address in $IPv4AddressList) {
       if($IPv4Address -match '/32$') {
@@ -123,7 +123,7 @@ function Invoke-IPv4ListSort {
         if($AddressCount -gt $MaxAddresses) {
           throw "Address count exceeds the limit of $MaxAddresses. Increase -MaxAddresses to process more."
         }
-        Out-SubnetRange -Subnet $IPAddress -Prefix $Prefix
+        Out-SubnetRange -Subnet $IPAddress -Prefix $Prefix -MaxAddresses $MaxAddresses
       } else {
         throw "'$IPv4Address' is not a valid IPv4 address or supported subnet."
       }

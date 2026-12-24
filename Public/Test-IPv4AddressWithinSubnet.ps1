@@ -80,7 +80,7 @@ function Test-IPv4AddressWithinSubnet {
       Mandatory = $true,
       HelpMessage = 'The Subnet prefix.'
     )]
-    [ValidateRange(8 , 32)]
+    [ValidateRange(0 , 32)]
     [Int32]
     $Prefix,
 
@@ -91,7 +91,7 @@ function Test-IPv4AddressWithinSubnet {
       HelpMessage = 'The CIDR address'
     )]
     [ValidatePattern(
-      '^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])/([8-9]|[1-2][0-9]|3[0-2])$'
+      '^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])/([0-9]|[1-2][0-9]|3[0-2])$'
     )]
     [String]
     $CIDR

@@ -19,6 +19,10 @@
 
   The Prefix of the IPv4 Address range
 
+.PARAMETER MaxAddresses
+
+  Maximum number of usable addresses to enumerate. Defaults to 65536.
+
 .EXAMPLE
 
   Out-SubnetRange -Subnet 192.168.1.0 -Prefix 28
@@ -104,7 +108,7 @@ function Out-SubnetRange {
       HelpMessage = 'The Prefix of the Subnet.',
       ParameterSetName = 'Prefix'
     )]
-    [ValidateRange(8 , 32)]
+    [ValidateRange(0 , 32)]
     [Int32]
     $Prefix = 24,
 
@@ -116,6 +120,14 @@ function Out-SubnetRange {
     )]
     [Alias('Mask')]
     [ValidateSet(
+      '0.0.0.0',
+      '128.0.0.0',
+      '192.0.0.0',
+      '224.0.0.0',
+      '240.0.0.0',
+      '248.0.0.0',
+      '252.0.0.0',
+      '254.0.0.0',
       '255.0.0.0',
       '255.128.0.0',
       '255.192.0.0',
@@ -153,10 +165,14 @@ function Out-SubnetRange {
       HelpMessage = 'The CIDR address'
     )]
     [ValidatePattern(
-      '^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])/([8-9]|[1-2][0-9]|3[0-2])$'
+      '^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])/([0-9]|[1-2][0-9]|3[0-2])$'
     )]
     [String]
-    $CIDR
+    $CIDR,
+
+    [ValidateScript({ $_ -ge 1 -and $_ -le 4294967296 })]
+    [Int64]
+    $MaxAddresses = 65536
   )
 
   begin {}
@@ -174,6 +190,9 @@ function Out-SubnetRange {
       $SubnetInformation = Get-SubnetInformation -IPv4Address $Subnet -Prefix $Prefix
     } elseif($PSCmdlet.ParameterSetName -eq 'SubnetMask') {
       $SubnetInformation = Get-SubnetInformation -IPv4Address $Subnet -SubnetMask $SubnetMask
+    }
+    if($SubnetInformation.TotalHosts -gt $MaxAddresses) {
+      throw "Address count exceeds the limit of $MaxAddresses. Increase -MaxAddresses to enumerate more."
     }
     [Int64]$FirstIPv4Int64 = ConvertTo-Int64 -IPv4Address $SubnetInformation.FirstIPv4Address
     [Int64]$LastIPv4Int64 = ConvertTo-Int64 -IPv4Address $SubnetInformation.LastIPv4Address

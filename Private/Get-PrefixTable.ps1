@@ -53,7 +53,7 @@ function Get-PrefixTable {
 
   process {
     $HashTable = @{}
-    for($Prefix = 8; $Prefix -le 32; $Prefix++) {
+    for($Prefix = 0; $Prefix -le 32; $Prefix++) {
       $HashTable.Add(([System.Net.IPAddress]::Parse((ConvertTo-IPv4 -Integer ([System.Convert]::ToInt64(("1" * $Prefix + "0" * (32 - $Prefix)), 2))))).IPAddressToString, $Prefix)
     }
     $HashTable

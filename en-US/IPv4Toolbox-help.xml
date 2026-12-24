@@ -409,8 +409,8 @@
     </command:details>
     <maml:description>
       <maml:para>Returns the information regarding a subnet that an IPv4 Address exists and returns information regarding Subnet ID, Broadcast Address, Subnet Mask, Network Prefix, First IP Address, Last IP Address, Total Hosts, and AWS related information.</maml:para>
+      <maml:para>Prefixes /0 through /32 are supported. Both addresses of a /31 are treated as usable for point-to-point links; a /32 has one usable address.</maml:para>
       <maml:para>PrivateAddressSpace is true when the entire subnet is contained in one of the address ranges recognized by Test-PrivateIPv4Address.</maml:para>
-      <maml:para>Prefixes /8 through /32 are supported. Both addresses of a /31 are treated as usable for point-to-point links; a /32 has one usable address.</maml:para>
     </maml:description>
     <command:syntax>
       <command:syntaxItem>
@@ -956,6 +956,7 @@ mapReference : https://www.google.com/maps?q=-27.4766,153.0166</dev:code>
           </dev:type>
           <dev:defaultValue>None</dev:defaultValue>
         </command:parameter>
+              <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none"><maml:name>MaxAddresses</maml:name><maml:description><maml:para>Maximum number of usable addresses to enumerate. Defaults to 65536.</maml:para></maml:description><command:parameterValue required="true" variableLength="false">System.Int64</command:parameterValue><dev:type><maml:name>System.Int64</maml:name><maml:uri /></dev:type><dev:defaultValue>65536</dev:defaultValue></command:parameter>
       </command:syntaxItem>
       <command:syntaxItem>
         <maml:name>Out-SubnetRange</maml:name>
@@ -983,6 +984,7 @@ mapReference : https://www.google.com/maps?q=-27.4766,153.0166</dev:code>
           </dev:type>
           <dev:defaultValue>24</dev:defaultValue>
         </command:parameter>
+              <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none"><maml:name>MaxAddresses</maml:name><maml:description><maml:para>Maximum number of usable addresses to enumerate. Defaults to 65536.</maml:para></maml:description><command:parameterValue required="true" variableLength="false">System.Int64</command:parameterValue><dev:type><maml:name>System.Int64</maml:name><maml:uri /></dev:type><dev:defaultValue>65536</dev:defaultValue></command:parameter>
       </command:syntaxItem>
       <command:syntaxItem>
         <maml:name>Out-SubnetRange</maml:name>
@@ -1010,6 +1012,7 @@ mapReference : https://www.google.com/maps?q=-27.4766,153.0166</dev:code>
           </dev:type>
           <dev:defaultValue>None</dev:defaultValue>
         </command:parameter>
+              <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none"><maml:name>MaxAddresses</maml:name><maml:description><maml:para>Maximum number of usable addresses to enumerate. Defaults to 65536.</maml:para></maml:description><command:parameterValue required="true" variableLength="false">System.Int64</command:parameterValue><dev:type><maml:name>System.Int64</maml:name><maml:uri /></dev:type><dev:defaultValue>65536</dev:defaultValue></command:parameter>
       </command:syntaxItem>
     </command:syntax>
     <command:parameters>
@@ -1061,6 +1064,7 @@ mapReference : https://www.google.com/maps?q=-27.4766,153.0166</dev:code>
         </dev:type>
         <dev:defaultValue>None</dev:defaultValue>
       </command:parameter>
+          <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none"><maml:name>MaxAddresses</maml:name><maml:description><maml:para>Maximum number of usable addresses to enumerate. Defaults to 65536.</maml:para></maml:description><command:parameterValue required="true" variableLength="false">System.Int64</command:parameterValue><dev:type><maml:name>System.Int64</maml:name><maml:uri /></dev:type><dev:defaultValue>65536</dev:defaultValue></command:parameter>
     </command:parameters>
     <command:inputTypes />
     <command:returnValues />
@@ -1179,6 +1183,7 @@ mapReference : https://www.google.com/maps?q=-27.4766,153.0166</dev:code>
           </dev:type>
           <dev:defaultValue>0</dev:defaultValue>
         </command:parameter>
+              <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none"><maml:name>MaxSubnets</maml:name><maml:description><maml:para>Maximum number of subnets to return. Defaults to 65536.</maml:para></maml:description><command:parameterValue required="true" variableLength="false">System.Int64</command:parameterValue><dev:type><maml:name>System.Int64</maml:name><maml:uri /></dev:type><dev:defaultValue>65536</dev:defaultValue></command:parameter>
       </command:syntaxItem>
     </command:syntax>
     <command:parameters>
@@ -1218,6 +1223,7 @@ mapReference : https://www.google.com/maps?q=-27.4766,153.0166</dev:code>
         </dev:type>
         <dev:defaultValue>0</dev:defaultValue>
       </command:parameter>
+          <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="False" position="named" aliases="none"><maml:name>MaxSubnets</maml:name><maml:description><maml:para>Maximum number of subnets to return. Defaults to 65536.</maml:para></maml:description><command:parameterValue required="true" variableLength="false">System.Int64</command:parameterValue><dev:type><maml:name>System.Int64</maml:name><maml:uri /></dev:type><dev:defaultValue>65536</dev:defaultValue></command:parameter>
     </command:parameters>
     <command:inputTypes />
     <command:returnValues />
