@@ -1,11 +1,11 @@
 <#
 .SYNOPSIS
 
-  Returns GeoIP Information from ip-api.com.
+  Returns GeoIP information from ipwho.is over HTTPS.
 
 .DESCRIPTION
 
-  Returns GeoIP Information from ip-api.com.
+  Returns GeoIP information from ipwho.is over HTTPS. Available fields depend on the provider.
 
 .PARAMETER IPv4Address
 
@@ -33,7 +33,7 @@
 
 .NOTES
 
-  Do not use this function more than 40 times per minute as you will be rate limited. Also be aware that this function does not use SSL in communicating to ip-api.com.
+  The free provider endpoint is limited to 1,000 requests per day per client IP.
 
 .LINK
 
@@ -59,15 +59,41 @@ function Invoke-IPv4GeoLookup {
   begin {}
 
   process {
-    $Uri = "http://ip-api.com/json/$($IPv4Address)?fields=21233663"
+    $Uri = "https://ipwho.is/$IPv4Address"
     Write-Verbose -Message "Invoking $Uri"
-    $Output = Invoke-WebRequest -Uri $Uri |
+    $Response = Invoke-WebRequest -Uri $Uri -ErrorAction Stop |
       Select-Object -ExpandProperty 'Content' |
       ConvertFrom-Json
-    if($Output.lat -and $Output.lon) {
-      Write-Verbose -Message 'Found GeoIP Information'
-      $Link = "https://www.google.com/maps?q=$($Output.lat),$($Output.lon)"
-      Add-Member -InputObject $Output -MemberType 'NoteProperty' -Name 'mapReference' -Value $Link
+    if(-not $Response.success) {
+      return [PSCustomObject]@{
+        status = 'fail'
+        message = $Response.message
+        query = $IPv4Address
+      }
+    }
+    $As = if($null -ne $Response.connection.asn) {
+      "AS$($Response.connection.asn) $($Response.connection.org)".Trim()
+    } else { $null }
+    $Output = [PSCustomObject]@{
+      status = 'success'
+      country = $Response.country
+      countryCode = $Response.country_code
+      region = $Response.region_code
+      regionName = $Response.region
+      city = $Response.city
+      zip = $Response.postal
+      lat = $Response.latitude
+      lon = $Response.longitude
+      timezone = $Response.timezone.id
+      isp = $Response.connection.isp
+      org = $Response.connection.org
+      as = $As
+      query = $IPv4Address
+    }
+    if($null -ne $Output.lat -and $null -ne $Output.lon) {
+      $Latitude = [Convert]::ToString($Output.lat, [Globalization.CultureInfo]::InvariantCulture)
+      $Longitude = [Convert]::ToString($Output.lon, [Globalization.CultureInfo]::InvariantCulture)
+      Add-Member -InputObject $Output -MemberType 'NoteProperty' -Name 'mapReference' -Value "https://www.google.com/maps?q=$Latitude,$Longitude"
     }
     $Output
   }
