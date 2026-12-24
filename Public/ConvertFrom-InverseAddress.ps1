@@ -6,6 +6,7 @@
 .DESCRIPTION
 
   Converts an Inverse Address to either an IPv4 Address or Subnet in CIDR address format.
+  The DNS suffix is case-insensitive, and a trailing dot is accepted.
 
 .PARAMETER InverseAddress
 
@@ -40,22 +41,7 @@ function ConvertFrom-InverseAddress {
       HelpMessage = 'The Inverse Address to convert to IPv4 Address or CIDR format.',
       ParameterSetName = 'InverseAddress'
     )]
-    [ValidateScript(
-      {
-        if($_ -match '^(.*?)\.(.*?)\.(.*?)\.(.*?)\.in-addr\.arpa') {
-          $true
-        } elseif($_ -match '^(.*?)\.(.*?)\.(.*?)\.in-addr\.arpa') {
-          $true
-        } elseif($_ -match '^(.*?)\.(.*?)\.in-addr\.arpa') {
-          $true
-        } elseif($_ -match '^(.*?)\.in-addr\.arpa') {
-          $true
-        } else {
-          $false
-        }
-      }
-    )
-    ]
+    [ValidatePattern('^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){1,4}in-addr\.arpa\.?\z')]
     [String]
     $InverseAddress
   )
@@ -64,33 +50,16 @@ function ConvertFrom-InverseAddress {
 
   process {
     Write-Verbose -Message "Converting Inverse Address: $InverseAddress"
-    if($InverseAddress -match '^(.*?)\.(.*?)\.(.*?)\.(.*?)\.in-addr\.arpa') {
-      Write-Verbose -Message 'Inverse Address is in IPv4 format'
-      $IPv4Address = $InverseAddress.Replace('.in-addr.arpa', '')
-      [System.Collections.ArrayList]$IPv4ElementList = $IPv4Address.Split('.')
-      $IPv4ElementList.Reverse() | Out-Null
-      $Output = $($IPv4ElementList -join '.')
-    } elseif($InverseAddress -match '^(.*?)\.(.*?)\.(.*?)\.in-addr\.arpa') {
-      Write-Verbose -Message 'Inverse Address is a /24 Subnet'
-      $IPv4Address = $InverseAddress.Replace('.in-addr.arpa', '')
-      [System.Collections.ArrayList]$IPv4ElementList = $IPv4Address.Split('.')
-      $IPv4ElementList.Reverse() | Out-Null
-      $Output = "$($IPv4ElementList -join '.').0/24"
-    } elseif($InverseAddress -match '^(.*?)\.(.*?)\.in-addr\.arpa') {
-      Write-Verbose -Message 'Inverse Address is a /16 Subnet'
-      $IPv4Address = $InverseAddress.Replace('.in-addr.arpa', '')
-      [System.Collections.ArrayList]$IPv4ElementList = $IPv4Address.Split('.')
-      $IPv4ElementList.Reverse() | Out-Null
-      $Output = "$($IPv4ElementList -join '.').0.0/16"
-    } elseif($InverseAddress -match '^(.*?)\.in-addr\.arpa') {
-      Write-Verbose -Message 'Inverse Address is a /8 Subnet'
-      $IPv4Address = $InverseAddress.Replace('.in-addr.arpa', '')
-      [System.Collections.ArrayList]$IPv4ElementList = $IPv4Address.Split('.')
-      $IPv4ElementList.Reverse() | Out-Null
-      $Output = "$($IPv4ElementList -join '.').0.0.0/8"
-    } else {
-      Write-Verbose -Message 'Inverse Address is not in proper format. Who did we get here?'
-      $Output = $null
+    $IPv4Address = $InverseAddress -replace '(?i)\.in-addr\.arpa\.?$', ''
+    [System.Collections.ArrayList]$IPv4ElementList = $IPv4Address.Split('.')
+    $IPv4ElementList.Reverse()
+    $OctetCount = $IPv4ElementList.Count
+    while($IPv4ElementList.Count -lt 4) {
+      [void]$IPv4ElementList.Add('0')
+    }
+    $Output = $IPv4ElementList -join '.'
+    if($OctetCount -lt 4) {
+      $Output += "/$($OctetCount * 8)"
     }
     $Output
   }

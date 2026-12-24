@@ -19,12 +19,12 @@ Get-SubnetInformation [-IPv4Address] <String> [[-Prefix] <Int32>] [-NoPrivateAdd
 
 ### SubnetMask
 ```
-Get-SubnetInformation [-IPv4Address] <String> -SubnetMask <String> [<CommonParameters>]
+Get-SubnetInformation [-IPv4Address] <String> -SubnetMask <String> [-NoPrivateAddressSpace] [<CommonParameters>]
 ```
 
 ### CIDR
 ```
-Get-SubnetInformation -CIDR <String> [<CommonParameters>]
+Get-SubnetInformation -CIDR <String> [-NoPrivateAddressSpace] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -177,7 +177,7 @@ This switch omits the reporting of Private Address Space for the subnet and any 
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
-Parameter Sets: Prefix
+Parameter Sets: (All)
 Aliases:
 
 Required: False

@@ -46,4 +46,9 @@ Describe 'Point-to-point and host subnet prefixes' {
     $pairs[1].Subnet | Should -Be '192.0.2.2/31'
     $hosts[3].Subnet | Should -Be '192.0.2.3/32'
   }
+
+  It 'counts both /31 addresses against the sort limit' {
+    { Invoke-IPv4ListSort -IPv4AddressList '192.0.2.0/31' -MaxAddresses 1 } | Should -Throw '*exceeds the limit*'
+    @(Invoke-IPv4ListSort -IPv4AddressList '192.0.2.0/31' -MaxAddresses 2).Count | Should -Be 2
+  }
 }
