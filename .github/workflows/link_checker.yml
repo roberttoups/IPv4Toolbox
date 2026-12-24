@@ -4,6 +4,10 @@ on:
     branches:
       - "development"
       - "master"
+  pull_request:
+    branches:
+      - "development"
+      - "master"
 jobs:
   linkChecker:
     runs-on: ubuntu-latest
@@ -11,7 +15,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Link Checker
-        uses: lycheeverse/lychee-action@v1.8.0
+        uses: lycheeverse/lychee-action@v2.0.2
         with:
           args: --verbose --no-progress **/*.md **/*.html
         env:
