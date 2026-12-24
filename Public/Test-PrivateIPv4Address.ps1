@@ -60,49 +60,7 @@ function Test-PrivateIPv4Address {
       Write-Verbose -Message 'IPv4 Address is not in a private address space'
       $false
     } else {
-      # https://datatracker.ietf.org/doc/html/rfc6890
-      $PrivateAddressCollection = DATA {
-        # RFC 1918
-        @{
-          # 10.0.0.0/8
-          FirstIPv4Address = '10.0.0.0'
-          LastIPv4Address  = '10.255.255.255'
-        }
-        @{
-          # 172.16.0.0/12
-          FirstIPv4Address = '172.16.0.0'
-          LastIPv4Address  = '172.31.255.255'
-        }
-        @{
-          # 192.168.0.0/16
-          FirstIPv4Address = '192.168.0.0'
-          LastIPv4Address  = '192.168.255.255'
-        }
-        # RFC 6598
-        @{
-          # 100.64.0.0/10
-          FirstIPv4Address = '100.64.0.0'
-          LastIPv4Address  = '100.127.255.255'
-        }
-        # RFC 3927
-        @{
-          # 169.254.0.0/10
-          FirstIPv4Address = '169.254.0.0'
-          LastIPv4Address  = '169.254.255.255'
-        }
-        # RFC 6890
-        @{
-          # 192.0.0.0/24
-          FirstIPv4Address = '192.0.0.0'
-          LastIPv4Address  = '192.0.0.255'
-        }
-        # RFC 6333
-        @{
-          # 192.0.0.0/29
-          FirstIPv4Address = '192.0.0.0'
-          LastIPv4Address  = '192.0.0.7'
-        }
-      }
+      $PrivateAddressCollection = Get-PrivateIPv4Range
       $Found = $false
       foreach($PrivateAddress in $PrivateAddressCollection) {
         Write-Verbose -Message "Checking if $IPv4Address is between $($PrivateAddress.FirstIPv4Address) and $($PrivateAddress.LastIPv4Address)"
