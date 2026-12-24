@@ -6,6 +6,7 @@
 .DESCRIPTION
 
   Breaks up a larger CIDR into small CIDRs.
+  The default output limit is 65536 subnets; use -MaxSubnets to increase it.
 
 .PARAMETER Subnet
 
@@ -18,6 +19,10 @@
 .PARAMETER TargetPrefix
 
   The network prefix to split the subnet into
+
+.PARAMETER MaxSubnets
+
+  Maximum number of subnets to return. Defaults to 65536.
 
 .EXAMPLE
 
@@ -66,16 +71,20 @@ function Split-Subnet {
     [Parameter(
       Mandatory = $true
     )]
-    [ValidateRange(8 , 32)]
+    [ValidateRange(0 , 32)]
     [Int32]
     $Prefix,
 
     [Parameter(
       Mandatory = $true
     )]
-    [ValidateRange(8 , 32)]
+    [ValidateRange(0 , 32)]
     [Int32]
-    $TargetPrefix
+    $TargetPrefix,
+
+    [ValidateScript({ $_ -ge 1 -and $_ -le 4294967296 })]
+    [Int64]
+    $MaxSubnets = 65536
   )
 
   begin {}
@@ -88,6 +97,9 @@ function Split-Subnet {
       $SubnetInformation = Get-SubnetInformation -IPv4Address $Subnet -Prefix $Prefix
       $TargetSubnetInformation = Get-SubnetInformation -IPv4Address $Subnet -Prefix $TargetPrefix
       $SubnetCount = $SubnetInformation.TotalAddresses / $TargetSubnetInformation.TotalAddresses
+      if($SubnetCount -gt $MaxSubnets) {
+        throw "Subnet count exceeds the limit of $MaxSubnets. Increase -MaxSubnets to return more."
+      }
       Write-Verbose -Message "Subnet Count: $SubnetCount"
       $Start = (ConvertTo-Int64 -IPv4Address $SubnetInformation.'SubnetId')
       $Output = for ($i = 0; $i -lt $SubnetCount; $i++) {
