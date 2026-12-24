@@ -30,6 +30,7 @@ Update-Module -Name 'IPv4Toolbox' -Scope 'CurrentUser'
 Create a signed annotated `vX.Y.Z` tag on a commit in `master` whose module
 manifest has version `X.Y.Z`, and publish the corresponding GitHub release.
 Then run the **Publish release to PowerShell Gallery** workflow with that tag.
+The workflow defaults to a dry run; explicitly disable `dry_run` to publish.
 The workflow verifies the tag signature, release, ancestry and version, runs
 the tests, stages the package including documentation, and uses the repository's
 `PSGALLERY` secret. It refuses to publish an existing package version.
