@@ -22,7 +22,11 @@ function Get-CloudSubnetAllocation {
 
     [ValidateSet('Primary', 'Secondary')]
     [String]
-    $GoogleCloudRangeType = 'Primary'
+    $GoogleCloudRangeType = 'Primary',
+
+    [ValidateSet('Standard', 'BYOIP')]
+    [String]
+    $AWSRangeType = 'Standard'
   )
 
   $ProviderRules = @{
@@ -32,6 +36,11 @@ function Get-CloudSubnetAllocation {
     OCI   = @{ MinimumPrefix = 16; MaximumPrefix = 30; FirstOffset = 2; LastOffset = 1 }
   }
   $Rules = $ProviderRules[$CloudProvider]
+
+  if($CloudProvider -eq 'AWS' -and $AWSRangeType -eq 'BYOIP') {
+    # AWS BYOIP public IPv4 subnets may use both subnet boundary addresses.
+    $Rules = @{ MinimumPrefix = 16; MaximumPrefix = 28; FirstOffset = 0; LastOffset = 0 }
+  }
 
   if($Prefix -lt $Rules.MinimumPrefix -or $Prefix -gt $Rules.MaximumPrefix) {
     return $null
@@ -48,7 +57,7 @@ function Get-CloudSubnetAllocation {
 
   [PSCustomObject]@{
     Provider              = $CloudProvider
-    RangeType             = if($CloudProvider -eq 'GCP') { $GoogleCloudRangeType } else { $null }
+    RangeType             = if($CloudProvider -eq 'GCP') { $GoogleCloudRangeType } elseif($CloudProvider -eq 'AWS') { $AWSRangeType } else { $null }
     FirstIPv4Address      = ConvertTo-IPv4 -Integer ($StartingAddress + $Rules.FirstOffset)
     LastIPv4Address       = ConvertTo-IPv4 -Integer ($EndingAddress - $Rules.LastOffset)
     AssignableAddresses   = $AssignableAddresses

@@ -14,6 +14,10 @@ Module to assist in the manipulation of IPv4 Addresses and Subnets.
 
 ## IPv4Toolbox Cmdlets
 
+### [Compare-IPv4Subnet](Compare-IPv4Subnet.md)
+
+Compares two IPv4 CIDR ranges for overlap and containment.
+
 ### [ConvertFrom-InverseAddress](ConvertFrom-InverseAddress.md)
 
 Converts an Inverse Address to either an IPv4 Address or Subnet in CIDR address format.
@@ -30,6 +34,10 @@ Find-IPv4Address will search a block of text for IPv4 Addresses and returns only
 
 Returns the Public IPv4 Address of the client returned by a web API.
 
+### [Get-IPv4SubnetForHostCount](Get-IPv4SubnetForHostCount.md)
+
+Finds the smallest IPv4 prefix that can hold a requested number of hosts.
+
 ### [Get-SubnetInformation](Get-SubnetInformation.md)
 
 Returns the information regarding a subnet that an IPv4 Address exists and returns information regarding Subnet ID, Broadcast Address, Subnet Mask, Network Prefix, First IP Address, Last IP Address, Total Hosts, and AWS related information.
@@ -41,6 +49,14 @@ Returns GeoIP Information from ip-api.com.
 ### [Invoke-IPv4ListSort](Invoke-IPv4ListSort.md)
 
 Sorts an array of IPv4 Addresses.
+
+### [Merge-IPv4Route](Merge-IPv4Route.md)
+
+Summarizes IPv4 CIDR ranges into the smallest exact set of routes.
+
+### [New-IPv4VLSMPlan](New-IPv4VLSMPlan.md)
+
+Allocates named variable-length subnets from a parent IPv4 network.
 
 ### [Out-SubnetRange](Out-SubnetRange.md)
 

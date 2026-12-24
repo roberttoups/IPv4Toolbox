@@ -29,7 +29,7 @@ Get-SubnetInformation [-IPv4Address] <String> -SubnetMask <String> [-NoPrivateAd
 ### CIDR
 ```
 Get-SubnetInformation -CIDR <String> [-NoPrivateAddressSpace] [-CloudProvider <String>]
- [-GoogleCloudRangeType <String>] [-ProgressAction <ActionPreference>] [<CommonParameters>]
+ [-GoogleCloudRangeType <String>] [-AWSRangeType <String>] [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -203,6 +203,21 @@ Aliases:
 Required: False
 Position: Named
 Default value: Primary
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -AWSRangeType
+Selects standard AWS address reservations or BYOIP, which reports all addresses in supported AWS subnets.
+
+```yaml
+Type: System.String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: Standard
 Accept pipeline input: False
 Accept wildcard characters: False
 ```
