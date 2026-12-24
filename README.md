@@ -81,6 +81,11 @@ $env:PSModulePath.Split(';')[1]
 
 ## What's New
 
+### 0.9.0
+
+- Added address, netmask, wildcard, network, host range, broadcast, binary values, host counts, address class, and scope to `Get-SubnetInformation` while preserving existing properties.
+- Added assignable IPv4 range estimates for AWS, Azure, Google Cloud primary and secondary ranges, and OCI.
+
 ### 0.8.0
 
 - **Behavior changes:** Subnet membership includes network and broadcast addresses. Subnet privacy classification requires the entire range to fit within a recognized address range.
