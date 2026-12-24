@@ -6,7 +6,7 @@
 .DESCRIPTION
 
   Returns the information regarding a subnet that an IPv4 Address exists and returns information regarding Subnet ID, Broadcast Address, Subnet Mask, Network Prefix, First IP Address, Last IP Address, Total Hosts, and AWS related information.
-  Prefixes /8 through /32 are supported. Both addresses of a /31 are treated as usable for point-to-point links; a /32 has one usable address.
+  Prefixes /0 through /32 are supported. Both addresses of a /31 are treated as usable for point-to-point links; a /32 has one usable address.
 
 .PARAMETER IPv4Address
 
@@ -154,7 +154,7 @@ function Get-SubnetInformation {
       ParameterSetName = 'Prefix',
       HelpMessage = 'The network prefix'
     )]
-    [ValidateRange(8 , 32)]
+    [ValidateRange(0 , 32)]
     [Int32]
     $Prefix = 24,
 
@@ -166,6 +166,14 @@ function Get-SubnetInformation {
     )]
     [Alias('Mask')]
     [ValidateSet(
+      '0.0.0.0',
+      '128.0.0.0',
+      '192.0.0.0',
+      '224.0.0.0',
+      '240.0.0.0',
+      '248.0.0.0',
+      '252.0.0.0',
+      '254.0.0.0',
       '255.0.0.0',
       '255.128.0.0',
       '255.192.0.0',
@@ -202,7 +210,7 @@ function Get-SubnetInformation {
       HelpMessage = 'The CIDR address'
     )]
     [ValidatePattern(
-      '^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])/([8-9]|[1-2][0-9]|3[0-2])$'
+      '^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])/([0-9]|[1-2][0-9]|3[0-2])$'
     )]
     [String]
     $CIDR,
