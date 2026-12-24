@@ -24,3 +24,5 @@
 !LICENSE
 !IPv4Toolbox.psd1
 !IPv4Toolbox.psm1
+!scripts
+!scripts/*.ps1
